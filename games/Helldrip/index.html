@@ -4987,6 +4987,19 @@ const _rg3=renderGame;renderGame=function(){_rg3();const g=gCtx,W=gameCanvas.wid
   background: rgba(247, 210, 121, 0.12);
 }
 .st-hit:disabled { cursor: default; }
+#gameScreen #slotKey.st-hit {
+  position: absolute !important;
+  right: auto !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  opacity: 1 !important;
+  display: block !important;
+}
+#gameScreen #slotKey.st-hit.ready:hover {
+  background: rgba(247, 210, 121, 0.14) !important;
+}
 
 /* Strip floating SaaS boxes from top HUD -> raw shadowed retro Doom text */
 #gameScreen .hud-top {
