@@ -1,245 +1,184 @@
 import { useState } from 'react';
+import {
+  ChevronDown,
+  Gamepad2,
+  Grid2X2,
+  List,
+  Monitor,
+  Play,
+  SearchX,
+} from 'lucide-react';
 import type { GameEntry } from '../lib/types';
-import { descriptionFor, gameDetailLink, isHelldrip, repository } from '../lib/studio';
-import { artworkFor, GameArtwork } from './GameArtwork';
+import { gameDetailLink } from '../lib/studio';
+import { GameArtwork } from './GameArtwork';
 
-const PATCH_NOTES = [
-  {
-    ver: 'v0.4',
-    text: 'Rebuilt HUD into a 320x44 Doom-style riveted iron status bar with big gold coin readout, baked per-tile sector lighting, gothic horizon skybox, armored war-rig convoy, bitcrushed SFX, and the top-middle 3-reel mechanical supply slot machine ([G] or free between Defense waves).',
-  },
-  {
-    ver: 'v0.3',
-    text: 'Added Defense convoy mode, Escort pilgrim mode, 4 playable classes with Q abilities, and slow-mo blood-drip death screen.',
-  },
-  {
-    ver: 'v0.2',
-    text: 'Added 5 guns with reload stages, automap [M], minimap FOV cone, and synthesized WebAudio effects.',
-  },
-];
+type Layout = 'grid' | 'list';
+const layoutKey = 'xxyyzz-catalog-layout';
+const collator = new Intl.Collator(undefined, {
+  numeric: true,
+  sensitivity: 'base',
+});
 
-function FeaturedRelease({
-  game,
-  onPlay,
-}: {
-  game: GameEntry;
-  onPlay: (game: GameEntry) => void;
-}) {
-  const [sceneIdx, setSceneIdx] = useState(0);
-  const helldrip = isHelldrip(game);
-  const hasSecondArt =
-    artworkFor(game, 'banner')?.src !== artworkFor(game, 'scene')?.src;
-  const blurb = helldrip
-    ? 'Single-file retro 3D boomer shooter inspired by 93 Doom. Pick one of four demon classes, buy five weapons off cathedral altars, and survive three modes with a top-mounted mechanical supply slot machine.'
-    : descriptionFor(game) || 'Playable straight in your browser with no install.';
-
-  return (
-    <section className="zine-feature" aria-labelledby="feat-title">
-      <div className="feat-bar">
-        <span className="feat-num">NO. 01</span>
-        <span className="feat-tag">
-          {helldrip ? 'BROWSER FPS · SINGLE-FILE HTML5 · v0.4' : 'BROWSER GAME · PLAYABLE IN TAB'}
-        </span>
-        <span className="feat-status">LIVE</span>
-      </div>
-
-      <div className="feat-grid">
-        <div className="feat-media">
-          <div
-            className="feat-frame"
-            role="button"
-            tabIndex={0}
-            aria-label={'Play ' + game.title}
-            onClick={() => game.playUrl && onPlay(game)}
-            onKeyDown={(e) => {
-              if ((e.key === 'Enter' || e.key === ' ') && game.playUrl) {
-                e.preventDefault();
-                onPlay(game);
-              }
-            }}
-          >
-            <GameArtwork
-              game={game}
-              variant={sceneIdx === 1 && hasSecondArt ? 'scene' : 'banner'}
-              className="feat-img"
-            />
-            <span className="feat-play-stamp" aria-hidden="true">
-              ▶ CLICK TO RUN
-            </span>
-          </div>
-          {hasSecondArt && (
-            <div className="feat-tabs" role="group" aria-label="Switch artwork">
-              <button
-                type="button"
-                aria-pressed={sceneIdx === 0}
-                onClick={() => setSceneIdx(0)}
-              >
-                01 / THE CITADEL
-              </button>
-              <button
-                type="button"
-                aria-pressed={sceneIdx === 1}
-                onClick={() => setSceneIdx(1)}
-              >
-                02 / HELLFIRE CONVOY
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div className="feat-copy">
-          <h1 id="feat-title" className="feat-title">
-            {game.title}
-          </h1>
-          <p className="feat-blurb">{blurb}</p>
-
-          <div className="feat-actions">
-            <button
-              type="button"
-              className="zine-btn primary"
-              disabled={!game.playUrl}
-              onClick={() => onPlay(game)}
-            >
-              ▶ PLAY {game.title.toUpperCase()}
-            </button>
-            <a className="zine-btn" href={gameDetailLink(game)}>
-              ROSTER & MODES
-            </a>
-            {game.playUrl && (
-              <a
-                className="zine-btn ghost"
-                href={game.playUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                FULL TAB ↗
-              </a>
-            )}
-          </div>
-
-          <dl className="feat-specs">
-            <div>
-              <dt>MODES</dt>
-              <dd>{helldrip ? 'Survival · Defense · Escort' : 'Browser playable'}</dd>
-            </div>
-            <div>
-              <dt>CONTROLS</dt>
-              <dd>{helldrip ? 'WASD · Mouse · Q Ability · G Slot · M Map' : 'Keyboard / Mouse'}</dd>
-            </div>
-            <div>
-              <dt>FORMAT</dt>
-              <dd>Zero install · Runs in tab</dd>
-            </div>
-          </dl>
-        </div>
-      </div>
-    </section>
-  );
+function savedLayout(): Layout | null {
+  try {
+    const value = localStorage.getItem(layoutKey);
+    return value === 'grid' || value === 'list' ? value : null;
+  } catch {
+    return null;
+  }
 }
 
 export function LibraryGridView({
   games,
+  home = false,
+  query = '',
   onPlay,
+  onClear,
 }: {
   games: GameEntry[];
+  home?: boolean;
+  query?: string;
   onPlay: (game: GameEntry) => void;
+  onClear: () => void;
 }) {
-  if (!games.length) {
-    return (
-      <div className="zine-empty">
-        <h2>NO RELEASES YET</h2>
-        <p>Drop a game folder with an index.html into /games on GitHub.</p>
-        <a className="zine-btn" href="#studio">
-          open source settings
-        </a>
-      </div>
-    );
-  }
-
-  const featured = games.find((g) => isHelldrip(g)) || games[0];
-  const rest = games.filter((g) => g.id !== featured.id);
-
+  const [preferredLayout, setPreferredLayout] = useState<Layout | null>(
+    savedLayout,
+  );
+  const [reverse, setReverse] = useState(false);
+  const layout = preferredLayout ?? (games.length < 3 ? 'list' : 'grid');
+  const results = [...games].sort(
+    (a, b) => collator.compare(a.title, b.title) * (reverse ? -1 : 1),
+  );
+  const Heading = home ? 'h2' : 'h1';
+  const CardHeading = home ? 'h3' : 'h2';
+  const setLayout = (next: Layout) => {
+    setPreferredLayout(next);
+    try {
+      localStorage.setItem(layoutKey, next);
+    } catch {
+      /* Optional display preference. */
+    }
+  };
   return (
-    <div className="zine-front">
-      <FeaturedRelease game={featured} onPlay={onPlay} />
-
-      {rest.length > 0 && (
-        <section className="zine-more" aria-labelledby="more-heading">
-          <div className="zine-sec-head">
-            <h2 id="more-heading">OTHER RELEASES</h2>
-            <span>{rest.length} MORE</span>
+    <section className="catalog" aria-labelledby="catalog-heading">
+      <div className="catalog-header">
+        <div>
+          <Heading id="catalog-heading">
+            {query.trim() ? 'Results' : 'Releases'}
+          </Heading>
+          <p className="catalog-count" role="status">
+            {games.length} {games.length === 1 ? 'game' : 'games'}
+            {query.trim() ? ' found' : ''}
+          </p>
+        </div>
+        {games.length > 0 && (
+          <div className="catalog-tools">
+            {games.length > 1 && (
+              <label className="catalog-sort">
+                <select
+                  aria-label="Sort games"
+                  value={reverse ? 'za' : 'az'}
+                  onChange={(e) => setReverse(e.target.value === 'za')}
+                >
+                  <option value="az">A to Z</option>
+                  <option value="za">Z to A</option>
+                </select>
+                <ChevronDown size={14} aria-hidden="true" />
+              </label>
+            )}
+            <div
+              className="layout-switch"
+              role="group"
+              aria-label="Catalog layout"
+            >
+              <button
+                type="button"
+                aria-label="Grid view"
+                title="Grid view"
+                aria-pressed={layout === 'grid'}
+                onClick={() => setLayout('grid')}
+              >
+                <Grid2X2 size={17} />
+              </button>
+              <button
+                type="button"
+                aria-label="List view"
+                title="List view"
+                aria-pressed={layout === 'list'}
+                onClick={() => setLayout('list')}
+              >
+                <List size={19} />
+              </button>
+            </div>
           </div>
-          <div className="more-list">
-            {rest.map((game, idx) => (
-              <article key={game.id} className="more-row">
-                <span className="more-num">
-                  {String(idx + 2).padStart(2, '0')}
-                </span>
-                <a className="more-thumb" href={gameDetailLink(game)}>
-                  <GameArtwork lazy game={game} variant="thumb" />
+        )}
+      </div>
+      {results.length ? (
+        <div className={'catalog-entries catalog-' + layout}>
+          {results.map((game) => (
+            <article key={game.id} className="catalog-entry">
+              <a
+                className="catalog-art"
+                href={gameDetailLink(game)}
+                aria-label={'View ' + game.title + ' details'}
+              >
+                <GameArtwork
+                  lazy
+                  game={game}
+                  variant={game.coverUrl ? 'cover' : 'banner'}
+                />
+              </a>
+              <div className="catalog-info">
+                <CardHeading>
+                  <a href={gameDetailLink(game)}>{game.title}</a>
+                </CardHeading>
+                <p className="catalog-meta">
+                  <Monitor size={14} aria-hidden="true" /> Browser game{' '}
+                  {game.version && <span>· {game.version}</span>}
+                </p>
+                {game.description && (
+                  <p className="catalog-description">{game.description}</p>
+                )}
+              </div>
+              <div className="catalog-actions">
+                <button
+                  type="button"
+                  className="catalog-play"
+                  aria-label={'Play ' + game.title}
+                  disabled={!game.playUrl}
+                  onClick={() => onPlay(game)}
+                >
+                  <Play size={14} fill="currentColor" aria-hidden="true" />
+                  {game.playUrl ? 'Play' : 'Unavailable'}
+                </button>
+                <a
+                  className="catalog-details"
+                  href={gameDetailLink(game)}
+                  aria-label={'Details for ' + game.title}
+                >
+                  Details
                 </a>
-                <div className="more-meta">
-                  <h3>
-                    <a href={gameDetailLink(game)}>{game.title}</a>
-                  </h3>
-                  <p>{descriptionFor(game) || 'Playable in browser.'}</p>
-                </div>
-                <div className="more-actions">
-                  <button
-                    type="button"
-                    className="zine-btn primary sm"
-                    disabled={!game.playUrl}
-                    onClick={() => onPlay(game)}
-                  >
-                    ▶ PLAY
-                  </button>
-                  <a className="zine-btn sm" href={gameDetailLink(game)}>
-                    INFO
-                  </a>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div className="empty-panel">
+          {query.trim() ? <SearchX /> : <Gamepad2 />}
+          <h3>
+            {query.trim() ? 'Nothing matched' : 'No games yet'}
+          </h3>
+          {query.trim() ? (
+            <button className="action secondary" onClick={onClear}>
+              Clear search
+            </button>
+          ) : (
+            <a className="action secondary" href="#studio">
+              Add your first game
+            </a>
+          )}
+        </div>
       )}
-
-      <section className="zine-notes" aria-label="Changelog and studio notes">
-        <div className="notes-col">
-          <div className="zine-sec-head">
-            <h2>FIELD NOTES / HELLDRIP</h2>
-            <span>LOG</span>
-          </div>
-          <ul className="patch-list">
-            {PATCH_NOTES.map((item) => (
-              <li key={item.ver}>
-                <strong>{item.ver}</strong>
-                <span>{item.text}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="notes-col bench-col">
-          <div className="zine-sec-head">
-            <h2>ABOUT XXYYZZ</h2>
-            <span>NOTE</span>
-          </div>
-          <p className="bench-copy">
-            Small independent browser games built by ni. No accounts, no launchers, no downloads. Every game here is wired directly to the GitHub repo and deployed on Cloudflare Workers.
-          </p>
-          <p className="bench-copy">
-            More small weird experiments are on the workbench. Check the repo if you want to poke at the source or see commits as they land.
-          </p>
-          <div className="bench-links">
-            <a className="zine-btn sm" href={repository} target="_blank" rel="noreferrer">
-              GITHUB REPO ↗
-            </a>
-            <a className="zine-btn sm ghost" href={gameDetailLink(featured)}>
-              HELLDRIP DOSSIER →
-            </a>
-          </div>
-        </div>
-      </section>
-    </div>
+    </section>
   );
 }
