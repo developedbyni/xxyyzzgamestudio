@@ -565,7 +565,7 @@
 </div>
 
 <!-- ==================== GAMEPLAY SCREEN ==================== -->
-<div id="gameScreen" class="screen"><button id="abilityKey" onclick="useClassAbility()"><i id="abilFill"></i><span id="abilLabel">ABILITY</span><kbd>Q</kbd></button><button id="slotKey" onclick="buySlotSpin()"><span id="slotLabel">SLOT · 60c</span><kbd>G</kbd></button><div id="humanVitals" hidden></div><div id="rewardMachine" hidden aria-live="polite"></div><button id="mapKey" onclick="lv.map=!lv.map">MAP <kbd>M</kbd></button><div id="supplyGuide"></div>
+<div id="gameScreen" class="screen"><button id="abilityKey" class="sr-legacy" onclick="useClassAbility()"><i id="abilFill"></i><span id="abilLabel">ABILITY</span><kbd>Q</kbd></button><div id="humanVitals" hidden></div><div id="rewardMachine" hidden aria-live="polite"></div><button id="mapKey" onclick="lv.map=!lv.map">[M] MAP</button><div id="supplyGuide"></div>
   <canvas id="gameCanvas"></canvas>
   <canvas id="deathDripCanvas" width="160" height="90" aria-hidden="true"></canvas>
   <div id="deathFlash" aria-hidden="true"></div>
@@ -598,7 +598,7 @@
         </div>
         <div class="hud-tr-sub">
           <span class="kills-val" id="killsHud">KILLS 0</span>
-          <button type="button" id="pauseHudBtn" class="hud-pause-btn" onclick="pauseGame()" aria-label="Pause game">II PAUSE</button>
+          <button type="button" id="pauseHudBtn" class="hud-pause-btn" onclick="pauseGame()" aria-label="Pause game">[ESC] PAUSE</button>
         </div>
       </div>
     </div>
@@ -621,6 +621,20 @@
           <span class="stat-val" id="ammoHud" style="color:var(--gold);">6 / ∞</span>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- OG DOOM 320x44 Riveted Iron Pixel-Art Status Bar -->
+  <div id="stbarWrap" class="stbar-wrap">
+    <canvas id="doomHudCanvas" width="320" height="44"></canvas>
+    <div class="stbar-hits" aria-label="Status bar controls">
+      <button type="button" class="st-hit" style="left:79.4%;top:8%;width:4.0%;height:38%" onclick="switchWeapon(0)" aria-label="Weapon 1 Hellhound"></button>
+      <button type="button" class="st-hit" style="left:83.5%;top:8%;width:4.0%;height:38%" onclick="switchWeapon(1)" aria-label="Weapon 2 Brimstone DB"></button>
+      <button type="button" class="st-hit" style="left:87.6%;top:8%;width:4.0%;height:38%" onclick="switchWeapon(2)" aria-label="Weapon 3 Iron Fang SMG"></button>
+      <button type="button" class="st-hit" style="left:91.7%;top:8%;width:4.0%;height:38%" onclick="switchWeapon(3)" aria-label="Weapon 4 Seraph Rifle"></button>
+      <button type="button" class="st-hit" style="left:95.8%;top:8%;width:4.0%;height:38%" onclick="switchWeapon(4)" aria-label="Weapon 5 Devastator"></button>
+      <button type="button" id="stAbilHit" class="st-hit" style="left:79.4%;top:50%;width:10.3%;height:44%" onclick="useClassAbility()" aria-label="Class ability Q"></button>
+      <button type="button" id="slotKey" class="st-hit" style="left:89.9%;top:50%;width:9.9%;height:44%" onclick="buySlotSpin()" aria-label="Supply slot 60c G"><span id="slotLabel" class="sr-only">SLOT · 60c</span></button>
     </div>
   </div>
 
@@ -657,26 +671,21 @@
 
     <div class="gate-body">
       <div id="ppane-pause">
-        <div class="pause-strip" id="pauseRunStrip">
-          <div><small>Mode</small><strong id="pStatMode">SURVIVAL</strong></div>
-          <div><small>Progress</small><strong id="pStatWave">WAVE 1</strong></div>
-          <div><small>Kills</small><strong id="pStatKills">0</strong></div>
-          <div><small>Time</small><strong id="pStatTime">00:00</strong></div>
+        <div class="doom-run-line" id="pauseRunStrip">
+          <span id="pStatMode">SURVIVAL</span>
+          <i>/</i>
+          <span id="pStatWave">WAVE 1</span>
+          <i>/</i>
+          <span><b id="pStatKills">0</b> KILLS</span>
+          <i>/</i>
+          <span id="pStatTime">00:00</span>
         </div>
-        <div class="pause-actions">
-          <button type="button" class="gate-btn primary" onclick="closeSettingsModal()">
-            <span class="launch-chevrons" aria-hidden="true"></span>
-            <span>Resume</span>
-            <kbd>ESC</kbd>
-          </button>
-          <div class="pause-grid-2">
-            <button type="button" class="gate-btn" onclick="startGame()">Restart run</button>
-            <button type="button" class="gate-btn" onclick="setPauseTab('settings')">Settings</button>
-          </div>
-          <div class="pause-grid-2">
-            <button type="button" class="gate-btn" onclick="setPauseTab('controls')">Controls</button>
-            <button type="button" class="gate-btn danger" id="quitToMenuBtn" onclick="returnToMenu()">Main menu</button>
-          </div>
+        <div class="doom-menu-list">
+          <button type="button" class="doom-menu-item primary" onclick="closeSettingsModal()"><span class="skull-ptr" aria-hidden="true"></span>RESUME</button>
+          <button type="button" class="doom-menu-item" onclick="startGame()"><span class="skull-ptr" aria-hidden="true"></span>RESTART RUN</button>
+          <button type="button" class="doom-menu-item" onclick="setPauseTab('settings')"><span class="skull-ptr" aria-hidden="true"></span>OPTIONS</button>
+          <button type="button" class="doom-menu-item" onclick="setPauseTab('controls')"><span class="skull-ptr" aria-hidden="true"></span>CONTROLS</button>
+          <button type="button" class="doom-menu-item danger" id="quitToMenuBtn" onclick="returnToMenu()"><span class="skull-ptr" aria-hidden="true"></span>QUIT TO TITLE</button>
         </div>
       </div>
 
@@ -812,38 +821,49 @@ function playSfx(type) {
   initAudio();
   if (!audioCtx) return;
   const now = audioCtx.currentTime, v = settings.sfxVol;
-  const tone = (w, f1, f2, d, g, del = 0) => {
+  const gritBus = audioCtx._gb || (audioCtx._gb = (() => {
+    const sh = audioCtx.createWaveShaper(), c = new Float32Array(256);
+    for (let i = 0; i < 256; i++) { const x = (i / 128) - 1; c[i] = Math.round(Math.tanh(x * 2.4) * 14) / 14; }
+    sh.curve = c; sh.oversample = 'none'; sh.connect(audioCtx.destination); return sh;
+  })());
+  const tone = (w, f1, f2, d, g, del = 0, raw = false) => {
     const o = audioCtx.createOscillator(), gn = audioCtx.createGain();
     o.type = w; o.frequency.setValueAtTime(f1, now + del);
     o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + del + d);
     gn.gain.setValueAtTime(g * v, now + del);
     gn.gain.exponentialRampToValueAtTime(0.001, now + del + d);
-    o.connect(gn); gn.connect(audioCtx.destination);
+    o.connect(gn); gn.connect(raw ? audioCtx.destination : gritBus);
     o.start(now + del); o.stop(now + del + d + 0.01);
   };
   const wid = typeof curWep === 'number' ? curWep : 0;
-  const nbuf = audioCtx._nb || (audioCtx._nb = (() => { const b = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })());
-  const nz = (ft, fq, d, g, del = 0, q = 1, fe = null) => { const sr = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), gn = audioCtx.createGain(); sr.buffer = nbuf; f.type = ft; f.frequency.setValueAtTime(fq, now + del); if (fe) f.frequency.exponentialRampToValueAtTime(fe, now + del + d); f.Q.value = q; gn.gain.setValueAtTime(g * v, now + del); gn.gain.exponentialRampToValueAtTime(.001, now + del + d); sr.connect(f); f.connect(gn); gn.connect(audioCtx.destination); sr.start(now + del); sr.stop(now + del + d + .02); };
-  const clk = (f, d, g, del = 0) => { tone('square', f, f * .5, d, g * .5, del); nz('bandpass', f * 3, d, g, del, 2); };
-  if (type === 'ui') tone('square', 460, 280, 0.045, 0.08);
+  const nbuf = audioCtx._nb || (audioCtx._nb = (() => {
+    const b = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate), d = b.getChannelData(0);
+    // 11kHz-feel stepped retro sample-and-hold noise buffer (DOOM PCM grit!)
+    let hold = 0;
+    for (let i = 0; i < d.length; i++) { if ((i & 3) === 0) hold = Math.random() * 2 - 1; d[i] = hold; }
+    return b;
+  })());
+  const nz = (ft, fq, d, g, del = 0, q = 1, fe = null) => { const sr = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), gn = audioCtx.createGain(); sr.buffer = nbuf; f.type = ft; f.frequency.setValueAtTime(fq, now + del); if (fe) f.frequency.exponentialRampToValueAtTime(fe, now + del + d); f.Q.value = q; gn.gain.setValueAtTime(g * v, now + del); gn.gain.exponentialRampToValueAtTime(.001, now + del + d); sr.connect(f); f.connect(gn); gn.connect(gritBus); sr.start(now + del); sr.stop(now + del + d + .02); };
+  const clk = (f, d, g, del = 0) => { tone('square', f, f * .5, d, g * .45, del); nz('bandpass', f * 2.6, d, g, del, 2.2); };
+  if (type === 'ui') { clk(920, 0.032, 0.22); }
   else if (type === 'revolver' || type === 'shotgun' || type === 'smg' || type === 'rifle' || type === 'rocket') {
-    if (type === 'revolver') { nz('highpass', 1800, .05, .6); nz('lowpass', 2600, .35, .5, 0, .7, 300); tone('sine', 170, 45, .22, .8); tone('triangle', 900, 300, .04, .2); }
-    else if (type === 'shotgun') { nz('highpass', 900, .1, .75); nz('lowpass', 1800, .6, .85, 0, .7, 150); tone('sine', 110, 28, .45, 1); }
-    else if (type === 'smg') { nz('highpass', 2500, .04, .5); nz('lowpass', 3000, .14, .35, 0, .7, 500); tone('sine', 210, 70, .08, .5); }
-    else if (type === 'rifle') { nz('highpass', 2000, .06, .55); nz('lowpass', 2600, .4, .5, 0, .7, 250); tone('sine', 150, 40, .18, .7); tone('sawtooth', 500, 120, .05, .12); }
-    else { nz('lowpass', 900, .5, .7, 0, .7, 120); nz('bandpass', 400, .7, .45, 0, 1, 2500); tone('sine', 90, 30, .5, .9); }
+    if (type === 'revolver') { nz('highpass', 1500, .055, .72); nz('lowpass', 2400, .34, .6, 0, .8, 240); tone('sine', 165, 38, .22, .9); clk(1100, .025, .28, .01); }
+    else if (type === 'shotgun') { nz('highpass', 720, .12, .88); nz('lowpass', 1700, .58, .92, 0, .8, 120); tone('sine', 115, 24, .44, 1.0); nz('bandpass', 580, .18, .5, .02, 1.2, 160); }
+    else if (type === 'smg') { nz('highpass', 2200, .04, .56); nz('lowpass', 2800, .14, .42, 0, .8, 420); tone('sine', 200, 62, .08, .58); }
+    else if (type === 'rifle') { nz('highpass', 1800, .065, .64); nz('lowpass', 2400, .38, .58, 0, .8, 220); tone('sine', 148, 36, .19, .78); clk(900, .03, .22, .01); }
+    else { nz('lowpass', 820, .52, .8, 0, .8, 100); nz('bandpass', 360, .68, .52, 0, 1.1, 2200); tone('sine', 92, 26, .5, .95); }
   }
-  else if (type === 'reload1') { const w = wid; if (w === 0) { clk(1400, .03, .3); nz('highpass', 4000, .05, .2, .04); } else if (w === 1) { clk(900, .05, .4); nz('lowpass', 1200, .08, .3, .03); } else if (w === 4) { clk(700, .06, .45); tone('sine', 90, 50, .1, .4, .05); } else { clk(1100, .04, .4); nz('lowpass', 700, .09, .45, .06); } }
-  else if (type === 'reload2') { const w = wid; if (w === 0) { for (let k = 0; k < 6; k++) clk(2200 + k * 150, .015, .2, k * .035); } else if (w === 1) { tone('sine', 140, 60, .08, .5); clk(1500, .03, .35, .01); tone('sine', 130, 55, .08, .5, .16); clk(1500, .03, .35, .17); } else if (w === 4) { tone('sine', 80, 38, .22, .8); nz('lowpass', 700, .15, .5); } else { nz('lowpass', 900, .07, .5); clk(1600, .03, .4, .04); } }
+  else if (type === 'reload1') { const w = wid; if (w === 0) { clk(1400, .03, .32); nz('highpass', 3800, .05, .22, .04); } else if (w === 1) { clk(900, .05, .42); nz('lowpass', 1200, .08, .32, .03); } else if (w === 4) { clk(700, .06, .45); tone('sine', 90, 50, .1, .4, .05); } else { clk(1100, .04, .42); nz('lowpass', 700, .09, .45, .06); } }
+  else if (type === 'reload2') { const w = wid; if (w === 0) { for (let k = 0; k < 6; k++) clk(2200 + k * 150, .015, .22, k * .035); } else if (w === 1) { tone('sine', 140, 60, .08, .5); clk(1500, .03, .35, .01); tone('sine', 130, 55, .08, .5, .16); clk(1500, .03, .35, .17); } else if (w === 4) { tone('sine', 80, 38, .22, .8); nz('lowpass', 700, .15, .5); } else { nz('lowpass', 900, .07, .5); clk(1600, .03, .4, .04); } }
   else if (type === 'reload3') { const w = wid; if (w === 0) { clk(1800, .025, .45); clk(1000, .03, .35, .05); } else if (w === 1) { clk(800, .05, .45); clk(500, .07, .5, .13); } else if (w === 4) { clk(600, .08, .55); tone('sine', 110, 50, .12, .5, .02); } else { nz('highpass', 3000, .04, .4); clk(1200, .03, .45, .07); clk(700, .045, .45, .16); } }
-  else if (type === 'coin') { tone('sine', 1180, 1680, 0.09, 0.14); }
-  else if (type === 'orb') { tone('sine', 660, 1320, 0.16, 0.22); tone('triangle', 880, 1760, 0.22, 0.18, 0.08); }
-  else if (type === 'buy') { tone('square', 523, 784, 0.09, 0.16); tone('square', 784, 1046, 0.14, 0.16, 0.08); }
-  else if (type === 'explode') { tone('sawtooth', 110, 20, 0.45, 0.44); tone('square', 68, 18, 0.4, 0.32); }
-  else if (type === 'hit') { tone('sine', 960, 520, 0.045, 0.14); }
-  else if (type === 'crit') { tone('sine', 1420, 880, 0.08, 0.18); }
-  else if (type === 'kill') { tone('sawtooth', 520, 150, 0.18, 0.16); }
-  else if (type === 'hurt') { tone('sawtooth', 135, 52, 0.2, 0.28); }
+  else if (type === 'coin') { clk(2400, 0.032, 0.22); tone('triangle', 1760, 2349, 0.08, 0.14, 0.015, true); }
+  else if (type === 'orb') { clk(1500, 0.05, 0.25); tone('triangle', 660, 1320, 0.16, 0.22, 0, true); tone('triangle', 990, 1980, 0.2, 0.16, 0.07, true); }
+  else if (type === 'buy') { clk(1180, 0.045, 0.34); clk(1580, 0.06, 0.34, 0.065); }
+  else if (type === 'explode') { nz('lowpass', 1250, 0.56, 0.92, 0, 0.9, 95); tone('sine', 110, 22, 0.48, 0.85); }
+  else if (type === 'hit') { nz('bandpass', 1150, 0.045, 0.34, 0, 1.8, 360); tone('sine', 240, 82, 0.05, 0.32); }
+  else if (type === 'crit') { nz('highpass', 1800, 0.06, 0.44); clk(1650, 0.04, 0.32); tone('sine', 290, 95, 0.07, 0.4); }
+  else if (type === 'kill') { nz('lowpass', 960, 0.22, 0.48, 0, 1.0, 140); tone('sawtooth', 185, 42, 0.19, 0.34); }
+  else if (type === 'hurt') { nz('lowpass', 620, 0.18, 0.52, 0, 1.2, 110); tone('sawtooth', 120, 38, 0.21, 0.42); }
   else if (type === 'jump') { tone('sine', 165, 360, 0.12, 0.13); }
   else if (type === 'abil') { tone('sawtooth', 240, 680, 0.24, 0.24); }
   else if (type === 'wall') { tone('sawtooth', 75, 38, 0.55, 0.28); }
@@ -1207,35 +1227,77 @@ function buildAllTextures() {
     ctx.fillStyle = '#c4b69e'; ctx.fillRect(0, 0, 64, 64); ctx.fillRect(64, 64, 64, 64);
     ctx.strokeStyle = '#d99b1c'; ctx.lineWidth = 3; ctx.strokeRect(2, 2, 124, 124);
   });
-  _vein = '#6a4a80'; ceilTex32[1] = makeTex32((ctx, s) => {
-    ctx.fillStyle = '#1a1122'; ctx.fillRect(0, 0, s, s);
-    ctx.strokeStyle = '#b88318'; ctx.lineWidth = 4; ctx.strokeRect(8, 8, 112, 112); ctx.strokeRect(32, 32, 64, 64);
+  // Weathered dark iron-ribbed cathedral vault ceiling (zero neon purple!)
+  _vein = null; ceilTex32[1] = makeTex32((ctx, s) => {
+    ctx.fillStyle = '#1b1819'; ctx.fillRect(0, 0, s, s);
+    for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) {
+      const x = a * 64, y = b * 64;
+      ctx.fillStyle = (a + b) % 2 ? '#231f20' : '#1f1b1c'; ctx.fillRect(x + 4, y + 4, 56, 56);
+      ctx.fillStyle = '#2d2828'; ctx.fillRect(x + 4, y + 4, 56, 2); ctx.fillRect(x + 4, y + 4, 2, 56);
+      ctx.fillStyle = '#110e0f'; ctx.fillRect(x + 4, y + 58, 56, 2); ctx.fillRect(x + 58, y + 4, 2, 56);
+      ctx.fillStyle = '#151213'; ctx.fillRect(x + 16, y + 16, 32, 32);
+      ctx.fillStyle = '#2a2423'; ctx.fillRect(x + 18, y + 18, 28, 28);
+      [[9,9],[51,9],[9,51],[51,51]].forEach(([u,v]) => { ctx.fillStyle = '#6e5633'; ctx.fillRect(x+u, y+v, 3, 3); });
+    }
+    ctx.fillStyle = '#131011'; ctx.fillRect(0, 61, s, 6); ctx.fillRect(61, 0, 6, s);
+    ctx.fillStyle = '#38312f'; ctx.fillRect(0, 62, s, 1); ctx.fillRect(62, 0, 1, s);
+    for (let i = 0; i < 650; i++) {
+      ctx.fillStyle = (i & 1) ? 'rgba(0,0,0,0.22)' : 'rgba(220,205,190,0.05)';
+      ctx.fillRect((rnd() * s) | 0, (rnd() * s) | 0, 2, 2);
+    }
   });
 
-  // 360° SKYBOX
+  // OG DOOM-STYLE 360° DITHERED GOTHIC HORIZON SKYBOX (E1M1/E3M1 jagged peaks + storm clouds + eclipse)
   const sc = document.createElement('canvas'); sc.width = skyW; sc.height = skyH;
   const sctx = sc.getContext('2d'); sctx.imageSmoothingEnabled = false;
-  const grad = sctx.createLinearGradient(0, 0, 0, skyH);
-  grad.addColorStop(0, '#12030e'); grad.addColorStop(0.45, '#470a1e'); grad.addColorStop(0.78, '#a62121'); grad.addColorStop(1, '#f59842');
-  sctx.fillStyle = grad; sctx.fillRect(0, 0, skyW, skyH);
-  sctx.fillStyle = 'rgba(245,197,66,0.16)';
-  for (let i = 0; i < 14; i++) {
-    const rx = i * 76;
-    sctx.beginPath(); sctx.moveTo(rx, 0); sctx.lineTo(rx + 28, 0); sctx.lineTo(rx + 80, skyH); sctx.lineTo(rx + 36, skyH); sctx.fill();
+  const skyPal = [[14,10,12],[26,15,16],[44,19,19],[72,26,22],[112,38,26],[158,64,34],[204,106,48]];
+  const bayer = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+  const simg = sctx.createImageData(skyW, skyH), sd = simg.data;
+  for (let y = 0; y < skyH; y++) {
+    const ny = y / (skyH - 1);
+    for (let x = 0; x < skyW; x++) {
+      const ang = (x / skyW) * Math.PI * 2;
+      // Rolling volumetric storm cloud bands that wrap cleanly at 360 degrees
+      const cloud = Math.sin(ang * 3 + ny * 4) * 0.24 + Math.sin(ang * 7 - ny * 6) * 0.14 + Math.cos(ang * 13 + ny * 9) * 0.08;
+      const t = Math.max(0, Math.min(0.999, Math.pow(ny, 1.35) + cloud * (1 - ny * 0.45) * 0.32)) * (skyPal.length - 1);
+      const idx = t | 0, frac = t - idx;
+      const th = (bayer[y & 3][x & 3] + 0.5) / 16;
+      const c = skyPal[Math.min(skyPal.length - 1, idx + (frac > th ? 1 : 0))];
+      const o = (y * skyW + x) * 4;
+      sd[o] = c[0]; sd[o + 1] = c[1]; sd[o + 2] = c[2]; sd[o + 3] = 255;
+    }
   }
-  sctx.strokeStyle = '#f5c542'; sctx.lineWidth = 10;
-  sctx.beginPath(); sctx.ellipse(512, 72, 210, 34, -0.08, 0, Math.PI * 2); sctx.stroke();
-  sctx.fillStyle = '#290613'; sctx.fillRect(480, 30, 26, 28); sctx.fillRect(620, 74, 30, 24);
-  for (let L = 0; L < 3; L++) { const col = ['#4a0c1e', '#2a0715', '#12030b'][L], base = 212 - L * 6;
-    for (let x = -20; x < skyW;) { const w = 20 + ((rnd() * 34) | 0), h = 26 + L * 24 + ((rnd() * 70) | 0);
-      sctx.fillStyle = col; sctx.fillRect(x, base - h, w, h + 60);
-      if (rnd() < .65) { sctx.beginPath(); sctx.moveTo(x - 2, base - h); sctx.lineTo(x + w / 2, base - h - 24 - rnd() * 40); sctx.lineTo(x + w + 2, base - h); sctx.fill(); }
-      if (L === 1 && rnd() < .55) { sctx.fillStyle = '#ffb347'; sctx.fillRect(x + w / 2 - 1, base - h + 8 + ((rnd() * 24) | 0), 2, 6); }
-      x += w + ((rnd() * 8) | 0); } }
-  const lava = sctx.createLinearGradient(0, 232, 0, skyH); lava.addColorStop(0, 'rgba(255,90,20,0)'); lava.addColorStop(1, 'rgba(255,140,40,.95)');
-  sctx.fillStyle = lava; sctx.fillRect(0, 232, skyW, skyH - 232);
-  for (let i = 0; i < 260; i++) { sctx.fillStyle = i % 3 ? 'rgba(255,200,90,.8)' : 'rgba(255,255,255,.7)'; sctx.fillRect((rnd() * skyW) | 0, (rnd() * 140) | 0, i % 5 ? 1 : 2, i % 5 ? 1 : 2); }
-  sctx.fillStyle = 'rgba(20,3,14,.35)'; for (let i = 0; i < 9; i++) sctx.fillRect((rnd() * skyW) | 0, 20 + ((rnd() * 100) | 0), 90 + ((rnd() * 120) | 0), 6);
+  sctx.putImageData(simg, 0, 0);
+  // Brooding crimson blood-eclipse moon behind cloud haze
+  const mx = 520, my = 84;
+  sctx.fillStyle = 'rgba(218,84,46,0.22)'; sctx.beginPath(); sctx.arc(mx, my, 44, 0, Math.PI * 2); sctx.fill();
+  sctx.fillStyle = '#d9532f'; sctx.beginPath(); sctx.arc(mx, my, 27, 0, Math.PI * 2); sctx.fill();
+  sctx.fillStyle = '#181012'; sctx.beginPath(); sctx.arc(mx + 4, my - 2, 23, 0, Math.PI * 2); sctx.fill();
+  // 3 seamless layers of DOOM jagged mountains & ruined gothic cathedral spires
+  const ridge = (baseY, amp, freq, col, spireChance) => {
+    sctx.fillStyle = col;
+    for (let x = 0; x < skyW; x += 4) {
+      const a = (x / skyW) * Math.PI * 2;
+      const h = Math.abs(Math.sin(a * freq + 0.4) * amp + Math.sin(a * (freq * 2 + 1) + 1.7) * (amp * 0.45) + Math.cos(a * (freq * 4 - 1)) * (amp * 0.2));
+      const y = (baseY - h) | 0;
+      sctx.fillRect(x, y, 4, skyH - y);
+      if (spireChance > 0 && ((x * 13 + freq * 7) % 97) < spireChance) {
+        const sh = 18 + ((x * 7) % 34);
+        sctx.fillRect(x - 2, y - sh, 8, sh + 6);
+        sctx.fillRect(x, y - sh - 14, 4, 14);
+        sctx.fillRect(x + 1, y - sh - 22, 2, 8);
+      }
+    }
+  };
+  ridge(196, 54, 4, '#2c1718', 0);
+  ridge(208, 42, 6, '#1b1113', 10);
+  ridge(224, 28, 9, '#100c0d', 14);
+  // Subtle distant ember windows in foreground silhouettes
+  for (let i = 0; i < 36; i++) {
+    const wx = ((i * 29 + 17) % skyW), wy = 198 + ((i * 11) % 28);
+    sctx.fillStyle = i % 3 ? '#d8833e' : '#f0b868';
+    sctx.fillRect(wx, wy, 2, 4);
+  }
   skyTex32 = new Uint32Array(sctx.getImageData(0, 0, skyW, skyH).data.buffer);
 }
 buildAllTextures();
@@ -1439,22 +1501,59 @@ buildHuman();
 let convoyImg;
 function buildConvoy() {
   const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d');
-  const R = (a, b, w, h, f) => { x.fillStyle = f; x.fillRect(a, b, w, h); };
+  x.imageSmoothingEnabled = false;
+  const R = (a, b, w, h, f) => { x.fillStyle = f; x.fillRect(a | 0, b | 0, w | 0, h | 0); };
   const wheel = (cx, cy, r) => {
-    for (let i = 0; i < 8; i++) { const a = i * .785; x.fillStyle = '#c9c2d0'; x.beginPath(); x.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); x.lineTo(cx + Math.cos(a + .2) * (r + 7), cy + Math.sin(a + .2) * (r + 7)); x.lineTo(cx + Math.cos(a + .4) * r, cy + Math.sin(a + .4) * r); x.fill(); }
-    x.fillStyle = '#17101a'; x.beginPath(); x.arc(cx, cy, r, 0, 6.283); x.fill(); x.strokeStyle = '#d4a84a'; x.lineWidth = 3; x.stroke();
-    x.strokeStyle = '#6b4a1c'; x.lineWidth = 2; for (let i = 0; i < 6; i++) { const a = i * 1.047; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); x.stroke(); } R(cx - 3, cy - 3, 6, 6, '#d4a84a');
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4;
+      R(cx + Math.cos(a) * (r + 2) - 2, cy + Math.sin(a) * (r + 2) - 2, 4, 4, '#6e655e');
+    }
+    x.fillStyle = '#141112'; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#4e4642'; x.lineWidth = 4; x.stroke();
+    x.strokeStyle = '#8e6d39'; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, r - 3, 0, Math.PI * 2); x.stroke();
+    x.strokeStyle = '#3b3330'; x.lineWidth = 3;
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a) * (r - 2), cy + Math.sin(a) * (r - 2)); x.stroke(); }
+    R(cx - 4, cy - 4, 8, 8, '#7a5c2e'); R(cx - 2, cy - 2, 4, 4, '#c49b4e');
   };
-  R(150, 100, 22, 3, '#6b6b78');
-  R(168, 70, 70, 30, '#2a1a22'); R(168, 70, 70, 4, '#d4a84a'); R(172, 50, 26, 20, '#5e1a1a'); R(172, 50, 26, 3, '#e6193c'); R(204, 56, 28, 14, '#3a2a14'); R(204, 56, 28, 3, '#d4a84a'); wheel(190, 106, 14); wheel(222, 106, 14);
-  R(14, 64, 140, 40, '#2d1b26'); R(14, 64, 140, 5, '#d4a84a'); for (let i = 0; i < 6; i++) R(20 + i * 22, 70, 3, 32, '#1a0e14'); R(14, 98, 140, 6, '#d4a84a');
-  x.fillStyle = '#c9c2d0'; for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(16 + i * 16, 64); x.lineTo(24 + i * 16, 48); x.lineTo(32 + i * 16, 64); x.fill(); }
-  R(54, 24, 64, 40, '#1a0e14'); R(58, 28, 56, 36, 'rgba(184,77,255,.35)');
-  x.fillStyle = '#b84dff'; x.beginPath(); x.moveTo(86, 28); x.lineTo(102, 46); x.lineTo(86, 64); x.lineTo(70, 46); x.fill(); x.fillStyle = '#f3d6ff'; x.beginPath(); x.moveTo(86, 34); x.lineTo(94, 46); x.lineTo(86, 56); x.lineTo(80, 46); x.fill();
-  for (let i = 0; i < 5; i++) R(54 + i * 16, 22, 3, 42, '#d4a84a'); R(52, 20, 68, 4, '#d4a84a');
-  R(2, 66, 14, 22, '#e3dccf'); R(4, 72, 4, 5, '#14080e'); R(10, 72, 4, 5, '#14080e'); R(6, 82, 6, 4, '#14080e'); R(136, 40, 6, 24, '#d4a84a'); R(132, 32, 14, 10, '#ff9d2e');
+  // Heavy riveted hitch & rear supply tender
+  R(150, 96, 24, 5, '#463f3d'); R(154, 97, 16, 2, '#736862');
+  R(168, 68, 74, 34, '#262121'); R(168, 68, 74, 4, '#594e4a'); R(168, 98, 74, 4, '#141112');
+  R(174, 50, 28, 18, '#4a1d19'); R(174, 50, 28, 3, '#7d2f28'); R(178, 54, 20, 4, '#241010');
+  R(206, 54, 30, 14, '#3a2d1d'); R(206, 54, 30, 3, '#7a5c2e');
+  for (let i = 0; i < 6; i++) R(172 + i * 12, 74, 2, 2, '#9c783c');
+  wheel(190, 106, 15); wheel(224, 106, 15);
+  // Main armored dark-iron war-rig chassis with welded plates, rivets, and battle grime
+  R(14, 62, 142, 42, '#282324'); R(14, 62, 142, 5, '#59504c'); R(14, 98, 142, 6, '#151213');
+  for (let i = 0; i < 6; i++) {
+    R(18 + i * 23, 68, 20, 28, i % 2 ? '#322b2c' : '#2c2627');
+    R(18 + i * 23, 68, 20, 2, '#4a413f');
+    R(20 + i * 23, 71, 2, 2, '#8e6d39'); R(34 + i * 23, 71, 2, 2, '#8e6d39');
+    R(20 + i * 23, 92, 2, 2, '#8e6d39'); R(34 + i * 23, 92, 2, 2, '#8e6d39');
+  }
+  // Jagged iron hull teeth along upper rail
+  for (let i = 0; i < 8; i++) {
+    R(20 + i * 16, 56, 6, 6, '#48403e'); R(22 + i * 16, 51, 2, 5, '#8c817a');
+  }
+  // Forged iron reliquary furnace cage with glowing molten core (NO neon purple!)
+  R(50, 22, 68, 40, '#141112');
+  R(54, 26, 60, 32, '#2d1310');
+  R(62, 30, 44, 26, '#7a2016');
+  R(70, 34, 28, 18, '#e6582c');
+  R(76, 38, 16, 10, '#f5c26b');
+  R(81, 41, 6, 4, '#fff4cc');
+  for (let i = 0; i < 5; i++) { R(50 + i * 16, 20, 4, 42, '#5e524d'); R(51 + i * 16, 20, 1, 42, '#91837b'); }
+  R(46, 18, 76, 5, '#4c4340'); R(46, 18, 76, 2, '#8e6d39');
+  // Front bone ram skull + weathered iron brazier lantern
+  R(2, 64, 14, 22, '#cfc3ae'); R(2, 64, 14, 3, '#ede3cf');
+  R(4, 70, 4, 5, '#120d0e'); R(10, 70, 4, 5, '#120d0e'); R(6, 72, 2, 2, '#f06648'); R(12, 72, 2, 2, '#f06648');
+  R(6, 80, 6, 4, '#120d0e');
+  R(136, 38, 5, 24, '#4c4340'); R(132, 30, 13, 10, '#2b221c'); R(135, 32, 7, 6, '#f0743a'); R(137, 34, 3, 3, '#fff0b8');
+  // Organic weathering grit across hull
+  for (let i = 0; i < 240; i++) {
+    R(14 + ((i * 37) % 224), 52 + ((i * 19) % 50), 2, 2, i % 3 ? 'rgba(0,0,0,0.28)' : 'rgba(230,215,190,0.08)');
+  }
   wheel(46, 106, 18); wheel(120, 106, 18);
-  convoyImg = document.createElement('canvas'); convoyImg.width = 256; convoyImg.height = 128; convoyImg.getContext('2d').drawImage(outlineCanvas(c, '#0a0508'), 0, 0);
+  convoyImg = document.createElement('canvas'); convoyImg.width = 256; convoyImg.height = 128; convoyImg.getContext('2d').drawImage(outlineCanvas(c, '#0b0809'), 0, 0);
 }
 buildConvoy();
 
@@ -1582,6 +1681,34 @@ function generateMaps(mode) {
   else if (mode === 'protect') props = [[12.5,12.5],[23.5,12.5],[12.5,23.5],[23.5,23.5],[9,9],[27,9],[9,27],[27,27]];
   else { [[24,11],[24,16],[33,11],[33,16]].forEach(([x, y], k) => wl(x, y, k % 2 ? 6 : 5)); props = []; [19,25,31,37].forEach(x => { props.push([x, 9.3], [x, 18.7]); }); }
   props = props.map(([x, y]) => ({ x, y }));
+  bakeSectorLights(W, H);
+}
+let lightMap = new Float32Array(1), flickerMap = new Uint8Array(1), lightW = 1, lightH = 1;
+function bakeSectorLights(W, H) {
+  lightW = W; lightH = H;
+  lightMap = new Float32Array(W * H);
+  flickerMap = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    // Open sky gets atmospheric twilight; roofed wings drop into moody DOOM crypt shadow
+    let L = ceilMap[y][x] > 0 ? 0.36 : 0.78;
+    // Slight hand-crafted sector variation so adjacent rooms feel distinct
+    if (((x >> 2) + (y >> 2)) & 1) L *= 0.92;
+    let flick = 0;
+    for (const p of props) {
+      const d = Math.hypot(x + 0.5 - p.x, y + 0.5 - p.y);
+      if (d < 5.0) {
+        const add = (1 - d / 5.0);
+        L += add * add * 0.62;
+        if (d < 3.8) flick = 1;
+      }
+    }
+    for (const st of stations) {
+      const d = Math.hypot(x + 0.5 - st.x, y + 0.5 - st.y);
+      if (d < 3.4) L += (1 - d / 3.4) * 0.36;
+    }
+    lightMap[y * W + x] = Math.min(1.18, Math.max(0.24, L));
+    flickerMap[y * W + x] = flick;
+  }
 }
 
 // ---------- MENU, CLASS & FORGE UI ----------
@@ -2474,7 +2601,7 @@ function resetDeathVisuals() {
   if (flash) { flash.style.opacity = '0'; }
   const hud = document.getElementById('hudLayer');
   if (hud) hud.classList.remove('dying');
-  ['abilityKey', 'slotKey', 'mapKey', 'supplyGuide', 'humanVitals'].forEach(id => {
+  ['abilityKey', 'slotKey', 'mapKey', 'supplyGuide', 'humanVitals', 'stbarWrap'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.remove('dying');
   });
@@ -2503,7 +2630,7 @@ function triggerDeathSequence(title, desc, isConvoy) {
   ['L','R','B'].forEach(k => { const el = document.getElementById('hitDir' + k); if (el) el.style.opacity = '0'; });
   const hud = document.getElementById('hudLayer');
   if (hud) hud.classList.add('dying');
-  ['abilityKey', 'slotKey', 'mapKey', 'supplyGuide', 'humanVitals'].forEach(id => {
+  ['abilityKey', 'slotKey', 'mapKey', 'supplyGuide', 'humanVitals', 'stbarWrap'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.add('dying');
   });
@@ -2635,31 +2762,41 @@ function renderGame() {
   const rdx0 = dirX - plnX, rdy0 = dirY - plnY, rdx1 = dirX + plnX, rdy1 = dirY + plnY;
   const mapW = wallMap[0].length, mapH = wallMap.length;
   const skyOffX = Math.floor(((player.angle / (Math.PI * 2)) % 1 + 1) * skyW) % skyW;
-  const flashPower = muzzleFlash > 0 ? Math.min(1, muzzleFlash / 0.08) * 0.52 : 0;
+  const flashPower = muzzleFlash > 0 ? Math.min(1, muzzleFlash / 0.08) * 0.56 : 0;
+  const flickWave = Math.sin(performance.now() * 0.011) * 0.065 + Math.sin(performance.now() * 0.029) * 0.035;
 
   for (let y = 0; y < H; y++) {
     const rowOff = y * W;
     if (y < horizon) {
       const p = horizon - y, rowDist = ((1.0 - camZ) * H) / (p || 1);
-      const ck = Math.min(1, Math.max(0.20, 1 - rowDist * 0.056) + flashPower * Math.max(0, 1 - rowDist * 0.14));
+      const cFog = Math.max(0.18, 1 - rowDist * 0.052);
+      const cFlash = flashPower * Math.max(0, 1 - rowDist * 0.14);
       const stepX = (rowDist * (rdx1 - rdx0)) / W, stepY = (rowDist * (rdy1 - rdy0)) / W;
       let fx = player.x + rowDist * rdx0, fy = player.y + rowDist * rdy0;
       const sy = Math.max(0, Math.min(skyH - 1, Math.floor((y - horizon + H * 0.85) / (H * 0.95) * skyH))) * skyW;
       for (let x = 0; x < W; x++) {
         const cx = fx | 0, cy = fy | 0;
         if (cy >= 0 && cy < mapH && cx >= 0 && cx < mapW && ceilMap[cy][cx] > 0) {
+          const li = cy * lightW + cx;
+          const sec = (lightMap[li] || 0.6) + (flickerMap[li] ? flickWave : 0);
+          const ck = Math.min(1.08, cFog * sec + cFlash);
           frameBuf32[rowOff + x] = shd(ceilTex32[1][((((fy - cy) * TEX_SZ) & 127) << 7) + (((fx - cx) * TEX_SZ) & 127)], ck);
         } else frameBuf32[rowOff + x] = skyTex32[sy + ((skyOffX + ((x * 256 / W) | 0)) & 1023)];
         fx += stepX; fy += stepY;
       }
     } else {
       const p = y - horizon, rowDist = (camZ * H) / (p || 1);
-      const fk = Math.min(1, Math.max(0.20, 1 - rowDist * 0.054) + flashPower * Math.max(0, 1 - rowDist * 0.14));
+      const fFog = Math.max(0.18, 1 - rowDist * 0.050);
+      const fFlash = flashPower * Math.max(0, 1 - rowDist * 0.14);
       const stepX = (rowDist * (rdx1 - rdx0)) / W, stepY = (rowDist * (rdy1 - rdy0)) / W;
       let fx = player.x + rowDist * rdx0, fy = player.y + rowDist * rdy0;
       for (let x = 0; x < W; x++) {
         const cx = fx | 0, cy = fy | 0;
-        const ft = (cy >= 0 && cy < mapH && cx >= 0 && cx < mapW) ? floorMap[cy][cx] : 1;
+        const inM = cy >= 0 && cy < mapH && cx >= 0 && cx < mapW;
+        const ft = inM ? floorMap[cy][cx] : 1;
+        const li = inM ? cy * lightW + cx : 0;
+        const sec = inM ? (lightMap[li] || 0.7) + (flickerMap[li] ? flickWave : 0) : 0.6;
+        const fk = Math.min(1.08, fFog * sec + fFlash);
         frameBuf32[rowOff + x] = shd(floorTex32[ft][((((fy - cy) * TEX_SZ) & 127) << 7) + (((fx - cx) * TEX_SZ) & 127)], fk);
         fx += stepX; fy += stepY;
       }
@@ -2690,7 +2827,10 @@ function renderGame() {
     const tx = Math.floor((wallX - Math.floor(wallX)) * TEX_SZ) & 127;
     const tex = wallTex32[hit] || wallTex32[1], step = TEX_SZ / wallH;
     let texPos = (yStart - (horizon - wallH * (1 - camZ) - dOfs)) * step;
-    const dim = Math.min(1, (side === 1 ? 0.80 : 1.0) * Math.max(0.20, 1 - perp * 0.052) + flashPower * Math.max(0, 1 - perp * 0.13));
+    const lx = side === 0 ? mx - stepX : mx, ly = side === 1 ? my - stepY : my;
+    const wLi = (ly >= 0 && ly < lightH && lx >= 0 && lx < lightW) ? ly * lightW + lx : 0;
+    const wSec = (lightMap[wLi] || 0.72) + (flickerMap[wLi] ? flickWave : 0);
+    const dim = Math.min(1.06, (side === 1 ? 0.78 : 1.0) * Math.max(0.18, 1 - perp * 0.048) * wSec + flashPower * Math.max(0, 1 - perp * 0.13));
     for (let y = yStart; y <= yEnd; y++) {
       const ty = (texPos | 0) & 127; texPos += step;
       let col = tex[(ty << 7) + tx];
@@ -2752,7 +2892,7 @@ function renderGame() {
       gCtx.fillStyle = '#241f20'; gCtx.fillRect(scrX - r, scrY - r, r * 2, r); gCtx.fillStyle = '#b89248'; gCtx.fillRect(scrX - r, scrY - r, r * 2, 2);
       if (s.ref.type === 'shrine') { gCtx.fillStyle = '#4dd2ff'; gCtx.fillRect(scrX - (r >> 1), scrY - r * 2 + fl, r, r); gCtx.fillStyle = '#fff'; gCtx.fillRect(scrX - (r >> 2), scrY - r * 2 + fl + 2, r >> 1, r >> 1); }
       else { const gw = r * 3.6, gh = gw * 0.636; gCtx.fillStyle = WEAPONS[s.ref.wepId].col + '33'; gCtx.fillRect(scrX - gw / 2, scrY - r - gh + fl, gw, gh + r); gCtx.drawImage(gunIcon[s.ref.wepId], scrX - gw / 2, scrY - r - gh + fl, gw, gh); }
-      if(s.dist<9.5 && window.fieldGuide) fieldGuide.drawStation(gCtx,s.ref,scrX,scrY-r*3.5,sc);
+      // No distant floating HTML-style price tags (OG DOOM restraint; interact prompt triggers up close!)
     } else if (s.k === 'pr') {
       const r = Math.max(3, Math.floor(sc * 0.12));
       gCtx.fillStyle = s.ref.col; gCtx.fillRect(scrX - r, scrY - r, r * 2, r * 2);
@@ -2768,9 +2908,12 @@ function renderGame() {
       const bw = Math.max(24, w * 1.6); g.fillStyle = '#000'; g.fillRect(scrX - bw / 2 - 1, gy - h - 12, bw + 2, 7); g.fillStyle = '#4dd2ff'; g.fillRect(scrX - bw / 2, gy - h - 11, bw * hp, 5);
       g.font = 'bold ' + Math.max(8, Math.floor(sc * 0.1)) + 'px monospace'; g.textAlign = 'center'; g.fillStyle = '#f5c542'; g.fillText('SEAL PYLON', scrX, gy - h - 16);
     } else if (s.k === 'relic') {
-      const sw = Math.floor(sc * 2.4), sh = sw / 2, bw = sw * 0.6, hp = relic.hp / relic.maxHp;
+      const sw = Math.floor(sc * 2.4), sh = sw / 2, bw = sw * 0.56, hp = Math.max(0, relic.hp / relic.maxHp);
       gCtx.drawImage(convoyImg, scrX - sw / 2, scrY - sh, sw, sh);
-      gCtx.fillStyle = '#000'; gCtx.fillRect(scrX - bw / 2 - 1, scrY - sh - 9, bw + 2, 7); gCtx.fillStyle = hp > 0.35 ? '#5cff8d' : '#ff2e51'; gCtx.fillRect(scrX - bw / 2, scrY - sh - 8, bw * hp, 5);
+      gCtx.fillStyle = '#141010'; gCtx.fillRect(scrX - bw / 2 - 2, scrY - sh - 10, bw + 4, 8);
+      gCtx.fillStyle = '#6b5539'; gCtx.fillRect(scrX - bw / 2 - 1, scrY - sh - 9, bw + 2, 6);
+      gCtx.fillStyle = '#1f1616'; gCtx.fillRect(scrX - bw / 2, scrY - sh - 8, bw, 4);
+      gCtx.fillStyle = hp > 0.35 ? '#d89b48' : '#d9382c'; gCtx.fillRect(scrX - bw / 2, scrY - sh - 8, bw * hp, 4);
     } else if (s.k === 'cp') {
       const got = s.ref < payload.cp, col = got ? '#5cff8d' : '#f5c542', r = Math.max(3, Math.floor(sc * 0.06)), sh = Math.floor(sc * 1.1);
       gCtx.fillStyle = got ? 'rgba(92,255,141,.22)' : 'rgba(245,197,66,.25)'; gCtx.fillRect(scrX - r * 2, 0, r * 4, scrY);
@@ -2813,7 +2956,7 @@ function renderGame() {
   const wx = Math.floor(W * 0.62) + bobX, wy = H - 36 + Math.floor(wepKick) + bobY + relY;
 
   if (!deathSeq.active) {
-    drawViewmodel(W, H - Math.round(H * .17), relY + Math.round(swayY * 0.6), relTilt, bobX + Math.round(swayX * 0.7), bobY);
+    drawViewmodel(W, H - Math.round(H * .165), relY + Math.round(swayY * 0.55), relTilt, bobX + Math.round(swayX * 0.65), bobY);
     for (const sh of shells) {
       const sx = Math.round(sh.x * W), sy = Math.round(sh.y * H);
       gCtx.fillStyle = '#140f0c'; gCtx.fillRect(sx - 1, sy - 1, 5, 3);
@@ -2821,9 +2964,9 @@ function renderGame() {
     }
     const cx = W >> 1, cy = H >> 1;
     const gap = hitMarker > 0 ? 3 : 2;
-    gCtx.fillStyle = critMarker > 0 ? '#f06648' : hitMarker > 0 ? '#eab973' : '#f1e7d2';
-    gCtx.fillRect(cx - 4 - gap, cy, 4, 1); gCtx.fillRect(cx + 1 + gap, cy, 4, 1);
-    gCtx.fillRect(cx, cy - 4 - gap, 1, 4); gCtx.fillRect(cx, cy + 1 + gap, 1, 4);
+    gCtx.fillStyle = critMarker > 0 ? '#f06648' : hitMarker > 0 ? '#eab973' : 'rgba(241,231,210,0.85)';
+    gCtx.fillRect(cx - 3 - gap, cy, 3, 1); gCtx.fillRect(cx + 1 + gap, cy, 3, 1);
+    gCtx.fillRect(cx, cy - 3 - gap, 1, 3); gCtx.fillRect(cx, cy + 1 + gap, 1, 3);
     if (hitMarker > 0) {
       gCtx.fillStyle = critMarker > 0 ? '#f06648' : '#f1e7d2';
       gCtx.fillRect(cx - 4, cy - 4, 2, 2); gCtx.fillRect(cx + 3, cy - 4, 2, 2);
@@ -2832,39 +2975,192 @@ function renderGame() {
     if (dmgFlash > 0) { gCtx.fillStyle = `rgba(215,28,38,${dmgFlash * 1.15})`; gCtx.fillRect(0, 0, W, H); }
     renderRadar();
     drawHudPortrait(document.getElementById('hudPortraitCanvas'), portraitReact, portraitLook);
+    renderDoomStbar();
   }
 }
 
-const VMC = { M: '#262324', H: '#57504e', K: '#121011', G: '#d8b263', W: '#5a3a28', V: '#82553a', B: '#383234', S: '#a69e94', L: '#67bfd4', R: '#f06648' };
+const VMC = { M: '#262324', H: '#615855', K: '#110f10', G: '#d8b263', W: '#5c3c28', V: '#85583c', B: '#3a3335', S: '#b0a69a', L: '#67bfd4', R: '#f06648' };
 const VM = [
-  [['G',0,-12,1.2,4,.77,.8],['M',0,-4,3.6,3.6,.3,.8],['H',0,-4,5.2,5.2,.74,.8],['K',0,-4,2,2,.8,.8],['H',0,-9,1.4,1.2,.3,.78],['B',0,0,7,8,.16,.38],['S',0,-8,.8,.8,.2,.36],['H',0,-2,8.5,8.5,.08,.28],['K',-6,-2,1,4,.08,.28],['K',6,-2,1,4,.08,.28],['K',0,-6.5,1,2,.08,.28],['C',0,-10.5,2,1,.1,.26],['K',0,-15,2.5,5,.02,.1],['H',0,-18,.8,1.2,.02,.1],['B',0,0,7,7.5,0,.1],['V',1,15,5.5,13,0,.09],['W',-3,15,1.2,12,0,.09],['K',0,6,.8,3,.02,.1],['F',1,14,6.5,5,0,.1]],
-  [['G',0,-9,1.2,3,.8,.84],['K',-3.2,-4,3,3,.3,.84],['K',3.2,-4,3,3,.3,.84],['H',-3.2,-4,3.8,3.8,.8,.84],['H',3.2,-4,3.8,3.8,.8,.84],['H',0,-8,1.2,.8,.3,.82],['W',0,3,7,5,.2,.56],['H',0,-1,7.5,.7,.2,.56],['G',0,3,7.6,5.6,.34,.36],['F',0,6,6,4,.34,.5],['B',0,-2,8,9,.06,.24],['C',0,-8,2.5,1,.07,.22],['K',-3,-12.5,1.4,3,.03,.09],['K',3,-12.5,1.4,3,.03,.09],['V',0,13,5.5,14,0,.1],['W',-3,13,1.2,13,0,.1],['F',0,13,6.5,5,0,.1]],
-  [['K',0,-12,.8,3,.4,.42],['K',0,-4,2.5,2.5,.42,.62],['H',0,-4,3.8,3.8,.58,.66],['K',0,-4,1.6,1.6,.66,.66],['K',-3,-4,.6,.6,.5,.58],['W',0,3,3.5,4,.26,.42],['F',0,5,4.5,3.5,.28,.42],['B',0,-3,6,7,.04,.44],['H',0,-10,2,1,.04,.44],['C',0,-6,6.2,.8,.1,.36],['K',-6.2,-3,.5,3,.08,.3],['K',0,10,3,10,.14,.28],['H',0,1,3.2,.7,.14,.28],['K',0,-8,1.2,1.2,.05,.1],['V',1,13,4.2,11,0,.1],['W',-2,13,1,10,0,.1],['F',1,13,5,5,0,.1]],
-  [['G',0,-4,3.6,3.6,.84,.9],['K',0,-4,1.6,1.6,.5,.88],['K',0,-9.5,.8,4.5,.7,.72],['B',0,-2,5.5,6,.3,.62],['H',0,-8.5,3,.8,.3,.62],['K',-3,-1,.6,3,.34,.58],['F',0,4,5,3.5,.34,.5],['M',0,-3,6,8,.06,.32],['K',0,-14,3,3,.12,.36],['H',0,-14,3.6,.8,.2,.22],['H',0,-14,3.6,.8,.3,.32],['L',0,-14,2,2,.115,.12],['H',0,-9.5,3.4,1.2,.14,.2],['C',0,-6,3,1,.08,.3],['K',1,9,3,8,.2,.3],['K',0,2,3.6,5,0,.07],['V',1,13,4.2,11,0,.1],['W',-2,13,1,10,0,.1],['F',1,13,5,5,0,.1]],
-  [['C',0,-4,6,6,.8,.84],['K',0,-4,10,10,.78,.8],['G',0,-4,10.6,10.6,.7,.74],['B',0,-4,9.6,9.6,.3,.8],['G',0,-4,10.6,10.6,.5,.54],['H',0,-4,10.2,10.2,.3,.34],['K',-4,-4,.6,6,.4,.7],['K',4,-4,.6,6,.4,.7],['F',0,8,5.5,4,.34,.48],['M',0,-3,10,10,.04,.3],['L',0,-16,2,2.4,.16,.3],['H',0,-14.5,3.5,1,.14,.32],['C',0,-6,6,.9,.06,.28],['K',0,-3,6.2,6.2,0,.04],['V',1,14,4.5,13,0,.1],['W',-2.5,14,1,12,0,.1],['F',1,14,5.5,5,0,.1]]
+  [['G',0,-12,1.6,4.2,.74,.78],['M',0,-4,4.8,4.4,.26,.78],['H',0,-4,6.4,5.8,.70,.78],['K',0,-4,2.6,2.4,.78,.78],['H',0,-9.5,2.0,1.4,.28,.76],['B',0,0,8.8,9.2,.14,.38],['S',0,-8.5,1.2,1.0,.18,.36],['H',0,-2,10.4,9.6,.08,.28],['K',-7.4,-2,1.3,4.6,.08,.28],['K',7.4,-2,1.3,4.6,.08,.28],['K',0,-7,1.4,2.2,.08,.28],['C',0,-11,2.6,1.2,.1,.26],['K',0,-15.5,3.0,5.2,.02,.1],['H',0,-18.5,1.1,1.3,.02,.1],['B',0,0,8.5,8.2,0,.1],['V',1,15,6.5,13,0,.09],['W',-3.5,15,1.6,12,0,.09],['K',0,6,1.1,3.2,.02,.1],['F',1,14,8.2,6.2,0,.12]],
+  [['G',0,-9.5,1.5,3.2,.78,.82],['K',-4.2,-4,3.8,3.6,.28,.82],['K',4.2,-4,3.8,3.6,.28,.82],['H',-4.2,-4,4.7,4.5,.76,.82],['H',4.2,-4,4.7,4.5,.76,.82],['H',0,-8.5,1.6,1.0,.28,.80],['W',0,3.5,9.2,5.8,.18,.56],['H',0,-1,9.6,.9,.18,.56],['G',0,3.5,9.8,6.4,.34,.36],['F',0,6.5,7.8,4.8,.34,.5],['B',0,-2,10.2,10,.06,.24],['C',0,-8.5,3.2,1.2,.07,.22],['K',-3.8,-13,1.8,3.4,.03,.09],['K',3.8,-13,1.8,3.4,.03,.09],['V',0,13,6.8,14,0,.1],['W',-3.8,13,1.6,13,0,.1],['F',0,13,8.5,6.2,0,.12]],
+  [['K',0,-12,1.1,3.4,.38,.42],['K',0,-4,3.4,3.2,.4,.62],['H',0,-4,4.8,4.6,.56,.66],['K',0,-4,2.1,2.0,.66,.66],['K',-4,-4,.9,.9,.48,.58],['W',0,3,4.8,4.6,.26,.42],['F',0,5.5,6.2,4.2,.28,.42],['B',0,-3,7.8,8.0,.04,.44],['H',0,-10.5,2.6,1.2,.04,.44],['C',0,-6,7.6,1.0,.1,.36],['K',-7.8,-3,.8,3.6,.08,.3],['K',0,10.5,4.0,10.5,.14,.28],['H',0,1,4.2,.9,.14,.28],['K',0,-8.5,1.6,1.4,.05,.1],['V',1,13,5.6,11,0,.1],['W',-2.5,13,1.4,10,0,.1],['F',1,13,7.0,5.8,0,.12]],
+  [['G',0,-4,4.4,4.2,.82,.88],['K',0,-4,2.2,2.1,.48,.86],['K',0,-9.5,1.1,4.8,.68,.72],['B',0,-2,7.0,6.8,.28,.62],['H',0,-9,3.8,1.0,.28,.62],['K',-4,-1,.9,3.4,.32,.58],['F',0,4.5,6.6,4.2,.34,.5],['M',0,-3,7.8,8.8,.06,.32],['K',0,-14.5,3.8,3.4,.12,.36],['H',0,-14.5,4.5,1.0,.2,.22],['H',0,-14.5,4.5,1.0,.3,.32],['L',0,-14.5,2.5,2.2,.115,.12],['H',0,-10,4.2,1.4,.14,.2],['C',0,-6,3.8,1.2,.08,.3],['K',1,9.5,3.8,8.5,.2,.3],['K',0,2,4.6,5.5,0,.07],['V',1,13,5.5,11,0,.1],['W',-2.5,13,1.4,10,0,.1],['F',1,13,6.8,5.8,0,.12]],
+  [['C',0,-4,7.4,7.2,.78,.82],['K',0,-4,11.6,11.2,.76,.8],['G',0,-4,12.2,11.8,.68,.74],['B',0,-4,11.2,10.8,.28,.78],['G',0,-4,12.2,11.8,.48,.54],['H',0,-4,11.8,11.4,.28,.34],['K',-5,-4,.9,6.8,.4,.7],['K',5,-4,.9,6.8,.4,.7],['F',0,8.5,7.2,4.8,.34,.48],['M',0,-3,11.6,11,.04,.3],['L',0,-16.5,2.6,2.8,.16,.3],['H',0,-15,4.4,1.2,.14,.32],['C',0,-6,7.4,1.1,.06,.28],['K',0,-3,7.6,7.2,0,.04],['V',1,14,6.0,13,0,.1],['W',-3,14,1.4,12,0,.1],['F',1,14,7.4,6.2,0,.12]]
 ];
-const VMTIP = [.8, .84, .66, .9, .84];
+const VMTIP = [.78, .82, .66, .88, .82];
 function drawViewmodel(W, H, relY, tilt, bobX, bobY) {
-  const u = H / 160, vx = W / 2, vy = H / 2, g = curWep, col = WEAPONS[g].col, k = Math.min(1, wepKick / 22);
-  const ox = 50 * u + bobX * 0.5, oy = 64 * u + bobY * 0.5 + relY * 0.9;
-  const P = (X, Y, d) => { const sc = 1 - 0.8 * d + k * 0.06; return [vx + (ox + X * u) * sc, vy + (oy + (Y + k * 5) * u) * sc]; };
+  const u = H / 145, vx = W / 2, vy = H / 2, g = curWep, col = WEAPONS[g].col, k = Math.min(1, wepKick / 22);
+  // Centered-weighted OG DOOM stance (not shoved off into the far right margin!)
+  const ox = (g === 1 || g === 4 ? 10 : 18) * u + bobX * 0.55;
+  const oy = 58 * u + bobY * 0.5 + relY * 0.92 + k * 7 * u;
+  const P = (X, Y, d) => { const sc = 1 - 0.78 * d + k * 0.08; return [vx + (ox + X * u) * sc, vy + (oy + (Y + k * 6) * u) * sc]; };
   const poly = (pts, f) => { gCtx.fillStyle = f; gCtx.beginPath(); pts.forEach((p, i) => i ? gCtx.lineTo(p[0], p[1]) : gCtx.moveTo(p[0], p[1])); gCtx.closePath(); gCtx.fill(); };
-  const glove = demon.gloves === 1 ? '#e3dccf' : demon.gloves === 2 ? D_DATA.skins[demon.skin].base : '#1c1624';
-  gCtx.save(); gCtx.translate(vx + ox, vy + oy); gCtx.rotate(tilt); gCtx.translate(-(vx + ox), -(vy + oy));
-  const sl = demon.coat === 0 ? demon.topCol : demon.coatCol;
-  gCtx.fillStyle = sl; gCtx.fillRect(vx + ox - 12 * u, vy + oy + 14 * u, 46 * u, H); gCtx.fillStyle = demon.liningCol; gCtx.fillRect(vx + ox - 12 * u, vy + oy + 14 * u, 4 * u, H);
+  const glove = demon.gloves === 1 ? '#d4c9b8' : demon.gloves === 2 ? D_DATA.skins[demon.skin].base : '#262124';
+  gCtx.save(); gCtx.translate(vx + ox, vy + oy); gCtx.rotate(tilt - k * 0.045); gCtx.translate(-(vx + ox), -(vy + oy));
+  // Shaded armored leather forearm cuff (replaces flat burgundy rectangle)
+  const fx = vx + ox - 8 * u, fy = vy + oy + 14 * u;
+  gCtx.fillStyle = '#1b1718'; gCtx.fillRect(fx, fy, 26 * u, H);
+  gCtx.fillStyle = '#2e2729'; gCtx.fillRect(fx + 2 * u, fy, 18 * u, H);
+  gCtx.fillStyle = '#4a403e'; gCtx.fillRect(fx + 4 * u, fy, 5 * u, H);
+  gCtx.fillStyle = '#8e6d39'; gCtx.fillRect(fx - 1 * u, fy, 28 * u, 3 * u);
   for (const [t, x, y, w, h, d0, d1] of VM[g]) {
     const c = t === 'C' ? col : t === 'F' ? glove : VMC[t];
     const L = P(x - w, y - h, d0), R = P(x + w, y - h, d0), Lb = P(x - w, y + h, d0), Rb = P(x + w, y + h, d0), L1 = P(x - w, y - h, d1), R1 = P(x + w, y - h, d1), Lb1 = P(x - w, y + h, d1);
-    poly([L, R, R1, L1], shadeHex(c, 34)); poly([L, Lb, Lb1, L1], shadeHex(c, -26)); poly([L, R, Rb, Lb], c);
-    gCtx.fillStyle = 'rgba(255,255,255,.16)'; gCtx.fillRect(L[0], L[1], Math.max(1, R[0] - L[0]), 1);
+    poly([L, R, R1, L1], shadeHex(c, 36)); poly([L, Lb, Lb1, L1], shadeHex(c, -28)); poly([L, R, Rb, Lb], c);
+    gCtx.fillStyle = 'rgba(255,245,220,.18)'; gCtx.fillRect(L[0], L[1], Math.max(1, R[0] - L[0]), 1);
   }
+  // Jagged multi-layer DOOM pixel starburst muzzle flash
   if (muzzleFlash > 0) {
-    const t = P(0, -4, VMTIP[g]), r = 11 * u;
-    gCtx.fillStyle = col; gCtx.fillRect(t[0] - r, t[1] - r, r * 2, r * 2); gCtx.fillStyle = '#fff'; gCtx.fillRect(t[0] - r / 2, t[1] - r / 2, r, r);
-    gCtx.fillStyle = col; gCtx.fillRect(t[0] - r * 1.8, t[1] - 1, r * 3.6, 2); gCtx.fillRect(t[0] - 1, t[1] - r * 1.8, 2, r * 3.6);
+    const t = P(0, -5, VMTIP[g]), r = (g === 1 || g === 4 ? 17 : 12) * u;
+    gCtx.fillStyle = 'rgba(240,86,44,0.45)'; gCtx.fillRect(t[0] - r * 1.4, t[1] - r * 1.4, r * 2.8, r * 2.8);
+    gCtx.fillStyle = '#f06648';
+    gCtx.fillRect(t[0] - r * 1.9, t[1] - r * 0.22, r * 3.8, r * 0.44);
+    gCtx.fillRect(t[0] - r * 0.22, t[1] - r * 1.9, r * 0.44, r * 3.8);
+    gCtx.fillRect(t[0] - r, t[1] - r, r * 2, r * 2);
+    gCtx.fillStyle = '#f7d279'; gCtx.fillRect(t[0] - r * 0.65, t[1] - r * 0.65, r * 1.3, r * 1.3);
+    gCtx.fillStyle = '#fff8dc'; gCtx.fillRect(t[0] - r * 0.35, t[1] - r * 0.35, r * 0.7, r * 0.7);
   }
   gCtx.restore();
+}
+
+// ==================== OG DOOM 320x44 PIXEL-ART RIVETED IRON STATUS BAR ====================
+const PIX_F = {
+  '0':[14,17,19,21,25,17,14],'1':[4,12,4,4,4,4,14],'2':[14,17,1,6,8,16,31],'3':[30,1,1,14,1,1,30],
+  '4':[2,6,10,18,31,2,2],'5':[31,16,30,1,1,17,14],'6':[14,16,30,17,17,17,14],'7':[31,1,2,4,8,8,8],
+  '8':[14,17,17,14,17,17,14],'9':[14,17,17,15,1,1,14],'%':[25,25,2,4,8,19,19],'/':[1,2,2,4,8,8,16],
+  '-':[0,0,0,14,0,0,0],'+':[0,4,4,31,4,4,0],'.':[0,0,0,0,0,0,4],' ':[0,0,0,0,0,0,0],
+  'A':[14,17,17,31,17,17,17],'B':[30,17,17,30,17,17,30],'C':[14,17,16,16,16,17,14],'D':[28,18,17,17,17,18,28],
+  'E':[31,16,16,30,16,16,31],'F':[31,16,16,30,16,16,16],'G':[14,17,16,23,17,17,14],'H':[17,17,17,31,17,17,17],
+  'I':[14,4,4,4,4,4,14],'K':[17,18,20,24,20,18,17],'L':[16,16,16,16,16,16,31],'M':[17,27,21,17,17,17,17],
+  'N':[17,25,21,19,17,17,17],'O':[14,17,17,17,17,17,14],'P':[30,17,17,30,16,16,16],'Q':[14,17,17,17,21,18,13],
+  'R':[30,17,17,30,20,18,17],'S':[15,16,16,14,1,1,30],'T':[31,4,4,4,4,4,4],'U':[17,17,17,17,17,17,14],
+  'V':[17,17,17,17,17,10,4],'W':[17,17,17,17,21,27,17],'Y':[17,17,10,4,4,4,4],'c':[0,0,14,16,16,16,14],'s':[0,0,15,16,14,1,30]
+};
+let stBarBg = null, stCoinPulse = 0, stCoinDeltaTxt = '', stCoinDeltaCol = '#8be8a7';
+function buildStbarBg() {
+  const c = document.createElement('canvas'); c.width = 320; c.height = 44;
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  // Base dithered dark cast-iron armor plate
+  x.fillStyle = '#252122'; x.fillRect(0, 0, 320, 44);
+  for (let y = 0; y < 44; y++) for (let u = 0; u < 320; u++) {
+    const h = ((u * 73 ^ y * 151) & 15);
+    if (h < 3) { x.fillStyle = '#1b1819'; x.fillRect(u, y, 1, 1); }
+    else if (h === 15) { x.fillStyle = '#332d2d'; x.fillRect(u, y, 1, 1); }
+  }
+  // Heavy top iron trim + highlight + shadow
+  x.fillStyle = '#0d0b0c'; x.fillRect(0, 0, 320, 1);
+  x.fillStyle = '#5c524d'; x.fillRect(0, 1, 320, 1);
+  x.fillStyle = '#3c3533'; x.fillRect(0, 2, 320, 1);
+  x.fillStyle = '#110e0f'; x.fillRect(0, 43, 320, 1);
+  // Panel dividers & bolted brass rivets
+  const panel = (px, pw, brass) => {
+    x.fillStyle = '#110e0f'; x.fillRect(px, 3, 1, 40);
+    x.fillStyle = '#473f3d'; x.fillRect(px + 1, 3, 1, 40);
+    // Sunken display well
+    x.fillStyle = '#0c0a0b'; x.fillRect(px + 4, 5, pw - 8, 26);
+    x.fillStyle = brass ? '#7d5f30' : '#4a413e';
+    x.fillRect(px + 4, 31, pw - 8, 1); x.fillRect(px + pw - 5, 5, 1, 26);
+    x.fillStyle = '#181415'; x.fillRect(px + 5, 6, pw - 10, 24);
+    // Corner rivets
+    [[px + 2, 3], [px + pw - 4, 3], [px + 2, 40], [px + pw - 4, 40]].forEach(([rx, ry]) => {
+      x.fillStyle = '#0e0b0c'; x.fillRect(rx, ry, 2, 2);
+      x.fillStyle = brass ? '#b89048' : '#736862'; x.fillRect(rx, ry, 1, 1);
+    });
+  };
+  panel(0, 54, false);    // AMMO
+  panel(54, 54, false);   // HEALTH
+  // Center FACE bezel (x=108..144)
+  x.fillStyle = '#110e0f'; x.fillRect(108, 3, 1, 40);
+  x.fillStyle = '#544a45'; x.fillRect(109, 3, 35, 1);
+  x.fillStyle = '#0b090a'; x.fillRect(111, 4, 30, 36);
+  x.fillStyle = '#6e5633'; x.fillRect(111, 40, 30, 1); x.fillRect(141, 4, 1, 36);
+  panel(144, 50, false);  // ARMOR
+  panel(194, 60, true);   // COINS (brass accented!)
+  // Right ARMS + Q/G control deck (x=254..319)
+  x.fillStyle = '#110e0f'; x.fillRect(254, 3, 1, 40);
+  x.fillStyle = '#473f3d'; x.fillRect(255, 3, 1, 40);
+  stBarBg = c;
+}
+function drawPixText(ctx, str, x, y, scale, col, align = 'left') {
+  const s = String(str), step = 6 * scale, w = s.length * step - scale;
+  let ox = align === 'center' ? Math.round(x - w / 2) : align === 'right' ? Math.round(x - w) : Math.round(x);
+  for (let i = 0; i < s.length; i++) {
+    const g = PIX_F[s[i]] || PIX_F[s[i].toUpperCase()];
+    if (g) {
+      for (let r = 0; r < 7; r++) {
+        const row = g[r];
+        for (let b = 0; b < 5; b++) if (row & (16 >> b)) {
+          ctx.fillStyle = '#090708'; ctx.fillRect(ox + b * scale + 1, y + r * scale + 1, scale, scale);
+          ctx.fillStyle = col; ctx.fillRect(ox + b * scale, y + r * scale, scale, scale);
+        }
+      }
+    }
+    ox += step;
+  }
+}
+function renderDoomStbar() {
+  const cv = document.getElementById('doomHudCanvas');
+  if (!cv) return;
+  if (!stBarBg) buildStbarBg();
+  const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(stBarBg, 0, 0);
+  // 1. AMMO well (0..54)
+  const w = WEAPONS[curWep];
+  const magTxt = String(wepMag[curWep] ?? 0);
+  const resTxt = w.inf ? 'INF' : String(wepRes[curWep] ?? 0);
+  drawPixText(ctx, magTxt, 27, 8, 2, wepMag[curWep] <= 1 ? '#f0463c' : '#f1e7d2', 'center');
+  drawPixText(ctx, w.short + '/' + resTxt, 27, 23, 1, '#a69888', 'center');
+  drawPixText(ctx, 'AMMO', 27, 34, 1, '#8c8078', 'center');
+  // 2. HEALTH well (54..108)
+  const hpV = Math.max(0, Math.ceil(player.hp || 0));
+  const hpCol = hpV <= 25 ? '#ff3b30' : hpV <= 55 ? '#f08648' : '#e64234';
+  drawPixText(ctx, String(hpV), 81, 11, 2, hpCol, 'center');
+  drawPixText(ctx, 'HEALTH', 81, 34, 1, '#8c8078', 'center');
+  // 3. Center Demon Face (111..141)
+  const faceSrc = document.getElementById('hudPortraitCanvas');
+  if (faceSrc) ctx.drawImage(faceSrc, 112, 5, 28, 34);
+  // 4. ARMOR well (144..194)
+  const arV = Math.max(0, Math.ceil(player.armor || 0));
+  drawPixText(ctx, String(arV), 169, 11, 2, arV > 0 ? '#67bfd4' : '#5e5854', 'center');
+  drawPixText(ctx, 'ARMOR', 169, 34, 1, '#8c8078', 'center');
+  // 5. COINS well (194..254): BIG GLEAMING GOLD PIXEL COUNTER
+  const cVal = Math.floor(player.coins || 0);
+  if (stCoinPulse > 0) {
+    ctx.fillStyle = stCoinDeltaCol === '#f06648' ? 'rgba(240,66,52,0.32)' : 'rgba(247,210,121,0.28)';
+    ctx.fillRect(199, 6, 50, 24);
+    stCoinPulse = Math.max(0, stCoinPulse - 0.05);
+  }
+  // Pixel gold coin emblem inside COINS well
+  ctx.fillStyle = '#855c1d'; ctx.fillRect(201, 14, 7, 9);
+  ctx.fillStyle = '#f5cb6e'; ctx.fillRect(202, 15, 5, 7);
+  ctx.fillStyle = '#fff3c4'; ctx.fillRect(203, 16, 2, 3);
+  const cScale = cVal >= 1000 ? 1 : 2;
+  drawPixText(ctx, String(cVal), 247, cScale === 2 ? 11 : 15, cScale, '#f7d279', 'right');
+  drawPixText(ctx, stCoinPulse > 0.15 ? stCoinDeltaTxt : 'COINS', 224, 34, 1, stCoinPulse > 0.15 ? stCoinDeltaCol : '#c9a662', 'center');
+  // 6. ARMS 1-5 grid (top right, x=255..318, y=4..20)
+  for (let i = 0; i < 5; i++) {
+    const bx = 255 + i * 13, owned = ownedWeps[i], act = curWep === i;
+    ctx.fillStyle = act ? '#5c2019' : owned ? '#2c2625' : '#161314';
+    ctx.fillRect(bx, 4, 12, 15);
+    ctx.fillStyle = act ? '#f06648' : owned ? '#6b6058' : '#2e2929';
+    ctx.fillRect(bx, 4, 12, 1); ctx.fillRect(bx, 4, 1, 15);
+    ctx.fillStyle = '#0c0a0b'; ctx.fillRect(bx, 18, 12, 1); ctx.fillRect(bx + 11, 4, 1, 15);
+    drawPixText(ctx, String(i + 1), bx + 6, 8, 1, act ? '#fff0c8' : owned ? '#d4c9b8' : '#4a4340', 'center');
+  }
+  // 7. Bottom-right mechanical latches: [Q] Ability & [G] 60c Slot Machine
+  const role = CLASSES[selectedClass], abReady = (player.abilCd || 0) <= 0;
+  const abPct = Math.max(0, Math.min(1, 1 - (player.abilCd || 0) / role.cooldown));
+  ctx.fillStyle = '#141112'; ctx.fillRect(255, 22, 32, 18);
+  ctx.fillStyle = abReady ? '#3a221c' : '#241e1e'; ctx.fillRect(256, 23, Math.round(30 * abPct), 16);
+  ctx.fillStyle = abReady ? '#f06648' : '#4a413e'; ctx.fillRect(255, 22, 32, 1);
+  drawPixText(ctx, abReady ? 'Q RDY' : 'Q ' + Math.ceil(player.abilCd) + 's', 271, 28, 1, abReady ? '#fff0c8' : '#8c8078', 'center');
+
+  const canSlot = !rewardSpin && cVal >= 60;
+  ctx.fillStyle = rewardSpin ? '#3a2a14' : canSlot ? '#2e2414' : '#141112';
+  ctx.fillRect(289, 22, 29, 18);
+  ctx.fillStyle = rewardSpin ? '#f7d279' : canSlot ? '#d8b263' : '#4a413e';
+  ctx.fillRect(289, 22, 29, 1);
+  drawPixText(ctx, rewardSpin ? 'ROLL' : 'G 60', 304, 28, 1, (canSlot || rewardSpin) ? '#f7d279' : '#665e59', 'center');
 }
 function renderRadar() {
   const c = document.getElementById('radarCanvas'), ctx = c.getContext('2d');
@@ -3234,9 +3530,32 @@ function walls(){_bev=false;_vein=null;const R=(c,x,y,w,h,q)=>{c.fillStyle=q;c.f
  wallTex32[8]=makeTex32((c,s)=>{const g=c.createLinearGradient(0,0,128,0);g.addColorStop(0,'#171415');g.addColorStop(.35,'#3d3635');g.addColorStop(.6,'#2d2727');g.addColorStop(1,'#131011');c.fillStyle=g;c.fillRect(0,0,s,s);for(let x=8;x<s;x+=16)R(c,x,0,2,s,'rgba(0,0,0,.4)');band(c,0);band(c,121);R(c,61,14,6,100,'#59120e');R(c,63,14,2,100,'#f06648')});
  const door=(col)=>makeTex32((c,s)=>{R(c,0,0,s,s,'#120f10');for(let x=4;x<s;x+=16){R(c,x,0,8,s,'#383132');R(c,x,0,3,s,'#5e5352');R(c,x+6,0,2,s,'#1a1617')}[14,60,106].forEach(y=>{R(c,0,y,s,10,'#8c6b32');R(c,0,y,s,2,GH);R(c,0,y+8,s,2,'#473314');for(let x=8;x<s;x+=24)R(c,x,y+3,4,4,'#261a0a')});c.fillStyle='#b38942';c.beginPath();c.arc(64,64,17,0,6.3);c.fill();c.fillStyle='#4a3616';c.beginPath();c.arc(64,64,12,0,6.3);c.fill();c.fillStyle=col;c.beginPath();c.moveTo(64,54);c.lineTo(71,64);c.lineTo(64,74);c.lineTo(57,64);c.fill()});
  wallTex32[9]=door('#f06648');wallTex32[10]=door('#f06648');wallTex32[11]=door('#67bfd4');wallTex32[12]=door('#d8b263');wallTex32[13]=door('#83d9a3');wallTex32[14]=wallTex32[2];wallTex32[15]=wallTex32[5];
- const flag=(c,s,pal,hi)=>{R(c,0,0,s,s,'#0d0b0c');for(let a=0;a<2;a++)for(let b=0;b<2;b++){const x=a*64,y=b*64;R(c,x+2,y+2,60,60,pk(pal));R(c,x+2,y+2,60,2,hi);R(c,x+2,y+2,2,60,hi);R(c,x+2,y+60,60,2,'rgba(0,0,0,.45)');R(c,x+60,y+2,2,60,'rgba(0,0,0,.45)')}};
- floorTex32[1]=makeTex32((c,s)=>{flag(c,s,['#353031','#3a3435'],'#4e4647');});
- floorTex32[2]=makeTex32((c,s)=>{flag(c,s,['#473f3c','#4d4440'],'#655954');c.fillStyle='#8c745c';c.fillRect(6,5,14,2);c.fillRect(6,5,2,9);c.fillStyle='#352e2d';c.fillRect(67,63,38,2);});
+  const flag=(c,s,pal,hi)=>{R(c,0,0,s,s,'#0d0b0c');for(let a=0;a<2;a++)for(let b=0;b<2;b++){const x=a*64,y=b*64;R(c,x+2,y+2,60,60,pk(pal));R(c,x+2,y+2,60,2,hi);R(c,x+2,y+2,2,60,hi);R(c,x+2,y+60,60,2,'rgba(0,0,0,.45)');R(c,x+60,y+2,2,60,'rgba(0,0,0,.45)');for(let k=0;k<22;k++)R(c,x+4+((rnd()*52)|0),y+4+((rnd()*52)|0),2+((rnd()*6)|0),1+((rnd()*3)|0),k%3?'rgba(0,0,0,.22)':'rgba(215,198,178,.06)');}};
+  floorTex32[1]=makeTex32((c,s)=>{flag(c,s,['#312c2d','#363031','#2c2728'],'#484041');});
+  floorTex32[2]=makeTex32((c,s)=>{flag(c,s,['#433b38','#49403c','#3d3533'],'#5f534e');c.fillStyle='#806952';c.fillRect(6,5,14,2);c.fillRect(6,5,2,9);c.fillStyle='#2b2423';c.fillRect(67,63,38,2);});
+  // Bake OG DOOM pixel grit, vertical damp/soot streaks, and micro-dither onto every wall & floor texture!
+  const weather=(arr,drip)=>{
+    if(!arr)return;
+    for(let y=0;y<128;y++)for(let x=0;x<128;x++){
+      const i=(y<<7)+x, v=arr[i];
+      let r=v&255, g=(v>>8)&255, b=(v>>16)&255;
+      const n=(((x*374761393+y*668265263)^(x*1274126177))>>>24)&31;
+      let d=(n-15)*0.65;
+      if(drip){
+        const colS=((x*9176+13)&15)<4?Math.max(0,1-(y/92)):0;
+        const baseS=y>98?((y-98)/30)*22:0;
+        const topS=y<14?((14-y)/14)*16:0;
+        d-=colS*12+baseS+topS;
+      }
+      r=Math.max(0,Math.min(255,(r+d)|0));
+      g=Math.max(0,Math.min(255,(g+d)|0));
+      b=Math.max(0,Math.min(255,(b+d)|0));
+      arr[i]=(255<<24)|(b<<16)|(g<<8)|r;
+    }
+  };
+  for(const k of [1,2,3,4,5,6,7,8,9,10,11,12,13]) weather(wallTex32[k], true);
+  weather(floorTex32[1], false); weather(floorTex32[2], false);
+  wallTex32[14]=wallTex32[2]; wallTex32[15]=wallTex32[5];
 }
 
 
@@ -4618,6 +4937,259 @@ const _rg3=renderGame;renderGame=function(){_rg3();const g=gCtx,W=gameCanvas.wid
   #gameScreen #mapKey { top: 88px; }
   #gameScreen #supplyGuide { top: 114px; }
   #gameScreen #humanVitals { top: 60px !important; }
+}
+
+/* ==================== OG DOOM 1993 PIXEL-ART HUD, WEATHERED SLOT MACHINE & RAW PAUSE MENU ==================== */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap;
+}
+#gameScreen .sr-legacy,
+#gameScreen .doom-bar,
+#gameScreen .coin-plate,
+#gameScreen .kills-val {
+  display: none !important;
+}
+/* Bottom 320x44 pixel-art riveted steel OG DOOM Status Bar */
+.stbar-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16.5%;
+  min-height: 54px;
+  max-height: 122px;
+  z-index: 34;
+  background: #141112;
+  border-top: 2px solid #0b090a;
+  pointer-events: auto;
+  transition: opacity 0.35s ease;
+}
+.stbar-wrap.dying { opacity: 0; pointer-events: none; }
+#doomHudCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.stbar-hits {
+  position: absolute;
+  inset: 0;
+}
+.st-hit {
+  position: absolute;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.st-hit:hover {
+  background: rgba(247, 210, 121, 0.12);
+}
+.st-hit:disabled { cursor: default; }
+
+/* Strip floating SaaS boxes from top HUD -> raw shadowed retro Doom text */
+#gameScreen .hud-top {
+  padding: 8px 10px 0 !important;
+  align-items: flex-start !important;
+}
+#gameScreen .radar-box {
+  border: 2px solid #4d433e !important;
+  outline: 1px solid #0b090a !important;
+  box-shadow: none !important;
+  background: #121011 !important;
+}
+#gameScreen #radarCanvas {
+  width: 88px !important;
+  height: 88px !important;
+}
+#gameScreen .obj-box {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 2px 8px !important;
+  text-shadow: 2px 2px 0 #090708, -1px -1px 0 #090708;
+}
+#gameScreen .obj-title {
+  color: #f1e7d2 !important;
+  letter-spacing: 0.1em !important;
+  font-size: 20px !important;
+}
+#gameScreen .obj-sub {
+  color: #d6c8b4 !important;
+  font: 700 11px/1.2 var(--gate-mono) !important;
+  letter-spacing: 0.04em;
+}
+#gameScreen .hud-tr-sub {
+  margin-top: 0 !important;
+}
+#gameScreen .hud-pause-btn {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: rgba(241, 231, 210, 0.72) !important;
+  font: 700 11px/1 var(--gate-mono) !important;
+  letter-spacing: 0.1em;
+  padding: 4px 6px !important;
+  text-shadow: 2px 2px 0 #090708;
+}
+#gameScreen .hud-pause-btn:hover {
+  color: #f7d279 !important;
+}
+#gameScreen #mapKey {
+  top: calc(102px + env(safe-area-inset-top)) !important;
+  left: 10px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  color: #c8bdb0 !important;
+  font: 700 10px/1 var(--gate-mono) !important;
+  text-shadow: 2px 2px 0 #090708;
+}
+#gameScreen #mapKey:hover { color: #f7d279 !important; }
+#gameScreen #supplyGuide {
+  top: calc(118px + env(safe-area-inset-top)) !important;
+  left: 10px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  gap: 5px !important;
+  text-shadow: 2px 2px 0 #090708;
+}
+#supplyGuide .sg-arr {
+  background: transparent !important;
+  width: auto !important;
+  height: auto !important;
+  font-size: 13px !important;
+}
+#gameScreen #humanVitals {
+  top: calc(58px + env(safe-area-inset-top)) !important;
+  background: rgba(16, 13, 14, 0.78) !important;
+  border: 2px solid #4c423e !important;
+  border-left: 2px solid #4c423e !important;
+}
+#interactPrompt {
+  bottom: calc(18.5% + 6px) !important;
+  background: #141112 !important;
+  border: 2px solid #9c783c !important;
+  color: #f7d279 !important;
+  font: 700 12px/1.2 var(--gate-mono) !important;
+  letter-spacing: 0.08em;
+  box-shadow: 3px 3px 0 #090708 !important;
+}
+#lockHint {
+  bottom: calc(17.5% + 4px) !important;
+  text-shadow: 2px 2px 0 #090708;
+  opacity: 0.75;
+}
+
+/* Dress Top-Middle Mechanical Slot Machine in matching weathered iron & riveted brass */
+.sm-cabinet {
+  background: repeating-linear-gradient(0deg, #1b1819 0 2px, #211d1e 2px 4px) !important;
+  border: 3px solid #6e5633 !important;
+  outline: 2px solid #0b090a !important;
+  box-shadow: inset 2px 2px 0 rgba(255, 232, 178, 0.14), inset -2px -2px 0 #0d0a0b, 6px 6px 0 rgba(0, 0, 0, 0.75) !important;
+}
+.sm-marquee {
+  background: #141112 !important;
+  border-bottom: 2px solid #59462d !important;
+}
+.sm-win {
+  border: 2px solid #4a403c !important;
+  box-shadow: inset 0 0 0 1px #0c0a0b;
+}
+.sm-win.locked {
+  border-color: #d8b263 !important;
+}
+.sm-payout {
+  background: #131011 !important;
+  border-top: 2px solid #4a403c !important;
+}
+
+/* Raw OG DOOM Vertical Pause Menu (kills SaaS 4-card strip & kbd pills) */
+.gate-modal {
+  background: #151213 !important;
+  border: 3px solid #4c423e !important;
+  outline: 2px solid #0a0809 !important;
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.85) !important;
+  border-left: 3px solid #4c423e !important;
+}
+.gate-head {
+  background: #1c1718 !important;
+  border-bottom: 2px solid #3c3330 !important;
+}
+.gate-head h2 {
+  color: #e64234 !important;
+  text-shadow: 3px 3px 0 #090708 !important;
+  letter-spacing: 0.1em !important;
+}
+.doom-run-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 2px 14px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #352d2b;
+  font: 700 11px/1 var(--gate-mono);
+  letter-spacing: 0.1em;
+  color: #a89e92;
+}
+.doom-run-line i { font-style: normal; color: #5c504b; }
+.doom-run-line b { color: #f1e7d2; }
+.doom-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.doom-menu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 12px;
+  background: transparent;
+  border: 0;
+  color: #d8cebe;
+  font: 800 24px/1 var(--display);
+  letter-spacing: 0.08em;
+  text-align: left;
+  cursor: pointer;
+  text-shadow: 2px 2px 0 #090708;
+  transition: color 0.08s, transform 0.08s;
+}
+.doom-menu-item.primary { color: #f7d279; }
+.doom-menu-item.danger { color: #c46a60; }
+.doom-menu-item:hover,
+.doom-menu-item:focus-visible {
+  color: #f06648;
+  transform: translateX(4px);
+  outline: none;
+}
+.doom-menu-item .skull-ptr {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  opacity: 0;
+  background: #f06648;
+  box-shadow:
+    0 0 0 2px #090708,
+    3px 4px 0 -2px #090708 inset,
+    -3px 4px 0 -2px #090708 inset;
+  clip-path: polygon(15% 0, 85% 0, 100% 25%, 100% 70%, 78% 70%, 78% 100%, 22% 100%, 22% 70%, 0 70%, 0 25%);
+}
+.doom-menu-item.primary .skull-ptr,
+.doom-menu-item:hover .skull-ptr,
+.doom-menu-item:focus-visible .skull-ptr {
+  opacity: 1;
+}
+@media (max-height: 520px) {
+  #gameScreen #radarCanvas { width: 62px !important; height: 62px !important; }
+  #gameScreen #mapKey { top: 72px !important; }
+  #gameScreen #supplyGuide { top: 86px !important; }
 }
 </style>
 <script>
@@ -6473,6 +7045,7 @@ updateHud=function(){
  byId('killsHud').textContent='KILLS '+(player.kills||0);
  if(prevCoinsHud>=0&&coinsNow!==prevCoinsHud){
   const diff=coinsNow-prevCoinsHud, plate=byId('coinPlate'), delta=byId('coinDelta');
+  stCoinPulse=1.0; stCoinDeltaTxt=(diff>0?'+':'')+diff; stCoinDeltaCol=diff>0?'#8be8a7':'#f06648';
   if(plate){plate.classList.remove('bump','spend');void plate.offsetWidth;plate.classList.add(diff>0?'bump':'spend');clearTimeout(plate._t);plate._t=setTimeout(()=>plate.classList.remove('bump','spend'),260);}
   if(delta){delta.textContent=(diff>0?'+':'')+diff;delta.className='coin-delta show '+(diff>0?'pos':'neg');clearTimeout(delta._t);delta._t=setTimeout(()=>delta.classList.remove('show'),950);}
  }
