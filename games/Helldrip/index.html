@@ -565,7 +565,7 @@
 </div>
 
 <!-- ==================== GAMEPLAY SCREEN ==================== -->
-<div id="gameScreen" class="screen"><button id="abilityKey" onclick="useClassAbility()"><i id="abilFill"></i><span id="abilLabel">ABILITY</span><kbd>Q</kbd></button><div id="humanVitals" hidden></div><div id="rewardMachine" hidden aria-live="polite"></div><button id="mapKey" onclick="lv.map=!lv.map">MAP <kbd>M</kbd></button><div id="supplyGuide"></div>
+<div id="gameScreen" class="screen"><button id="abilityKey" onclick="useClassAbility()"><i id="abilFill"></i><span id="abilLabel">ABILITY</span><kbd>Q</kbd></button><button id="slotKey" onclick="buySlotSpin()"><span id="slotLabel">SLOT · 60c</span><kbd>G</kbd></button><div id="humanVitals" hidden></div><div id="rewardMachine" hidden aria-live="polite"></div><button id="mapKey" onclick="lv.map=!lv.map">MAP <kbd>M</kbd></button><div id="supplyGuide"></div>
   <canvas id="gameCanvas"></canvas>
   <canvas id="deathDripCanvas" width="160" height="90" aria-hidden="true"></canvas>
   <div id="deathFlash" aria-hidden="true"></div>
@@ -734,6 +734,7 @@
           <div class="ctrl-item"><kbd>R</kbd><span>Reload</span></div>
           <div class="ctrl-item"><kbd>E</kbd><span>Buy / Revive / Gate</span></div>
           <div class="ctrl-item"><kbd>Q</kbd><span>Class ability</span></div>
+          <div class="ctrl-item"><kbd>G</kbd><span>Supply slot (60c)</span></div>
           <div class="ctrl-item"><kbd>1-5</kbd><span>Switch weapon</span></div>
           <div class="ctrl-item"><kbd>M / TAB</kbd><span>Automap</span></div>
           <div class="ctrl-item"><kbd>ESC / P</kbd><span>Pause</span></div>
@@ -1908,6 +1909,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyR') startReload();
   if (e.code === 'KeyE' && !e.repeat) triggerInteract();
   if (e.code === 'KeyQ' && !e.repeat) useClassAbility();
+  if (e.code === 'KeyG' && !e.repeat && typeof buySlotSpin === 'function') buySlotSpin();
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
 
@@ -2472,7 +2474,7 @@ function resetDeathVisuals() {
   if (flash) { flash.style.opacity = '0'; }
   const hud = document.getElementById('hudLayer');
   if (hud) hud.classList.remove('dying');
-  ['abilityKey', 'mapKey', 'supplyGuide', 'humanVitals'].forEach(id => {
+  ['abilityKey', 'slotKey', 'mapKey', 'supplyGuide', 'humanVitals'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.remove('dying');
   });
@@ -2501,7 +2503,7 @@ function triggerDeathSequence(title, desc, isConvoy) {
   ['L','R','B'].forEach(k => { const el = document.getElementById('hitDir' + k); if (el) el.style.opacity = '0'; });
   const hud = document.getElementById('hudLayer');
   if (hud) hud.classList.add('dying');
-  ['abilityKey', 'mapKey', 'supplyGuide', 'humanVitals'].forEach(id => {
+  ['abilityKey', 'slotKey', 'mapKey', 'supplyGuide', 'humanVitals'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.add('dying');
   });
@@ -3074,7 +3076,7 @@ function lvDraw(){
 
 }
 function lvMap(c,W,H,bh){
- const mw=wallMap[0].length,mh=wallMap.length,pad=14,s=Math.max(2,Math.floor(Math.min((W-pad*2)/mw,(H-bh-pad*2-10)/mh))),ox=Math.floor((W-s*mw)/2),oy=Math.floor((H-bh-s*mh)/2)+4;
+ const mw=wallMap[0].length,mh=wallMap.length,topSafe=Math.max(26,Math.round(H*.17)),botSafe=Math.max(14,Math.round(H*.055)),availH=Math.max(40,H-bh-topSafe-botSafe),s=Math.max(2,Math.floor(Math.min((W-28)/mw,availH/mh))),ox=Math.floor((W-s*mw)/2),oy=topSafe+Math.floor((availH-s*mh)/2);
  c.fillStyle='rgba(16,14,15,.94)';c.fillRect(0,0,W,H-bh);
  c.strokeStyle='#4c423f';c.lineWidth=1;c.strokeRect(ox-2,oy-2,s*mw+4,s*mh+4);
  for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){const t=wallMap[y][x];
@@ -3084,9 +3086,11 @@ function lvMap(c,W,H,bh){
  const px=ox+player.x*s,py=oy+player.y*s,a=player.angle;
  c.fillStyle='rgba(241,231,210,0.16)';c.beginPath();c.moveTo(px,py);c.arc(px,py,s*5,a-0.5,a+0.5);c.closePath();c.fill();
  c.fillStyle='#f1e7d2';c.beginPath();c.moveTo(px+Math.cos(a)*s*1.5,py+Math.sin(a)*s*1.5);c.lineTo(px+Math.cos(a+2.5)*s,py+Math.sin(a+2.5)*s);c.lineTo(px+Math.cos(a-2.5)*s,py+Math.sin(a-2.5)*s);c.closePath();c.fill();
- const fs=Math.max(8,Math.round(H*.032));
- c.font=`bold ${fs}px monospace`;c.textAlign='left';c.textBaseline='top';c.fillStyle='#f1e7d2';c.fillText('AUTOMAP  [M]',6,4);
- c.textAlign='right';c.fillStyle='#b3ada4';c.fillText('GOLD: WEAPONS  ·  CYAN: SHRINE  ·  RED: ANGELS',W-6,4);
+ const fs=Math.max(8,Math.round(H*.03));
+ const ly=H-bh-fs-4;
+ c.fillStyle='rgba(16,14,15,.9)';c.fillRect(0,ly-3,W,fs+7);
+ c.font=`bold ${fs}px monospace`;c.textAlign='left';c.textBaseline='top';c.fillStyle='#f1e7d2';c.fillText('AUTOMAP  [M]',6,ly);
+ c.textAlign='right';c.fillStyle='#b3ada4';c.fillText('GOLD: WEAPONS  ·  CYAN: SHRINE  ·  RED: ANGELS',W-6,ly);
 }
 </script>
 
@@ -4221,6 +4225,48 @@ const _rg3=renderGame;renderGame=function(){_rg3();const g=gCtx,W=gameCanvas.wid
   font: 700 10px/1 var(--gate-mono);
   color: var(--ac, #f06648);
 }
+#gameScreen #slotKey {
+  position: absolute;
+  right: 10px;
+  top: calc(130px + env(safe-area-inset-top));
+  z-index: 38;
+  min-width: 146px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 9px;
+  background: rgba(20, 18, 19, 0.92);
+  border: 1px solid #4c423f;
+  border-left: 3px solid #6b5434;
+  color: #a89f96;
+  font: 700 11px/1 var(--gate-mono);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: border-color 0.14s, color 0.14s, background-color 0.14s;
+}
+#gameScreen #slotKey.ready {
+  border-color: #8a6c3e;
+  border-left-color: #eab973;
+  color: #f7d279;
+}
+#gameScreen #slotKey.ready:hover {
+  background: #282118;
+  border-color: #eab973;
+}
+#gameScreen #slotKey:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#gameScreen #slotKey kbd {
+  background: #121012;
+  border: 1px solid #594b45;
+  padding: 2px 5px;
+  font: 700 10px/1 var(--gate-mono);
+  color: #eab973;
+}
+#gameScreen #slotKey.dying { opacity: 0; pointer-events: none; transition: opacity 0.25s; }
 
 /* Directional Weapon Compass & Map Pill */
 #gameScreen #mapKey {
@@ -4568,6 +4614,7 @@ const _rg3=renderGame;renderGame=function(){_rg3();const g=gCtx,W=gameCanvas.wid
 @media (max-height: 520px) {
   .coin-copy strong { font-size: 20px; }
   #gameScreen #abilityKey { top: 74px; min-width: 118px; }
+  #gameScreen #slotKey { top: 104px; min-width: 118px; font-size: 10px; }
   #gameScreen #mapKey { top: 88px; }
   #gameScreen #supplyGuide { top: 114px; }
   #gameScreen #humanVitals { top: 60px !important; }
@@ -6243,15 +6290,24 @@ const SM_CELL=46, SM_WIN=82, SM_PAD=(SM_WIN-SM_CELL)/2, SM_LOOPS=5;
 function smCellHtml(idx){
  return `<div class="sm-cell" style="--rc:${reelColors[idx]}"><span class="sm-ico">${reelIcons[idx]}</span><b>${reelSymbols[idx]}</b></div>`;
 }
-function startRewardSpin(round, force=false){
+const SLOT_COST=60;
+function buySlotSpin(){
+ if(!gameRunning||gamePaused||deathSeq.active)return;
+ if(rewardSpin){showToast('REELS ALREADY SPINNING');return;}
+ if(player.coins<SLOT_COST){playSfx('ui');showToast('NEED '+SLOT_COST+' COINS TO ROLL');return;}
+ player.coins-=SLOT_COST;
+ updateHud();
+ startRewardSpin(wave||1,true,'PAID ROLL');
+}
+function startRewardSpin(round, force=false, customTag=''){
  if(!force&&(round===lastRewardWave||selectedMode!=='protect'))return;
- lastRewardWave=round;
- const major=round%5===0;
+ if(!customTag)lastRewardWave=round;
+ const major=!customTag&&round%5===0;
  const rolled=Array.from({length:3},()=>Math.floor(Math.random()*4));
  const targets=rolled.map((sym,i)=>(SM_LOOPS+i*2)*4+sym);
  const starts=[1,2,3];
  rewardSpin={
-  round, major, elapsed:0, rolled, targets, starts, stops:0, awarded:false, lastTick:0,
+  round, major, paid:Boolean(customTag), elapsed:0, rolled, targets, starts, stops:0, awarded:false, lastTick:0,
   stopTimes:[1.15, 1.85, 2.55]
  };
  const panel=byId('rewardMachine');
@@ -6260,11 +6316,13 @@ function startRewardSpin(round, force=false){
  panel.classList.toggle('major', major);
  const stripCount=4*(SM_LOOPS+7)+2;
  const makeStrip=()=>Array.from({length:stripCount},(_,k)=>smCellHtml(k%4)).join('');
+ const headLabel=customTag?'SUPPLY SLOT':(major?'MAJOR SUPPLY DROP x2':'SUPPLY DROP');
+ const headRight=customTag?'60c ROLL':('WAVE '+round);
  panel.innerHTML=`
   <div class="sm-cabinet">
     <div class="sm-marquee">
       <span class="sm-bulbs" aria-hidden="true"><i></i><i></i><i></i></span>
-      <div class="sm-title"><small>${major?'MAJOR SUPPLY DROP x2':'SUPPLY DROP'}</small><strong>WAVE ${round}</strong></div>
+      <div class="sm-title"><small>${headLabel}</small><strong>${headRight}</strong></div>
       <span class="sm-bulbs" aria-hidden="true"><i></i><i></i><i></i></span>
     </div>
     <div class="sm-stage">
@@ -6331,7 +6389,15 @@ function updateRewardSpin(dt){
    const n=counts[i]*mult; if(!n)continue;
    if(i===0){const grant=Math.round(n*35*scale);player.coins+=grant;rewards.push('+'+grant+' COINS');}
    if(i===1){wepMag[curWep]=getMaxMag(curWep);let stocked=false;for(let j=1;j<5;j++)if(ownedWeps[j]){wepRes[j]+=WEAPONS[j].mag*n;stocked=true;}if(!stocked){player.coins+=n*25;rewards.push('+'+(n*25)+' COINS');}else rewards.push('AMMO +'+n+' MAG');}
-   if(i===2){const gain=Math.round(n*65*scale),restore=Math.min(gain,relic.maxHp-relic.hp);relic.hp+=restore;const reserve=Math.round((gain-restore)*0.25);player.coins+=reserve;if(restore>0)rewards.push('+'+Math.ceil(restore)+' CONVOY');if(reserve>0)rewards.push('+'+reserve+' COINS');}
+   if(i===2){
+    if(selectedMode==='protect'){
+     const gain=Math.round(n*65*scale),restore=Math.min(gain,relic.maxHp-relic.hp);relic.hp+=restore;const reserve=Math.round((gain-restore)*0.25);player.coins+=reserve;if(restore>0)rewards.push('+'+Math.ceil(restore)+' CONVOY');if(reserve>0)rewards.push('+'+reserve+' COINS');
+    } else if(selectedMode==='escort'&&!payload.down){
+     const gain=Math.round(n*35),restore=Math.min(gain,payload.maxHp-payload.hp);payload.hp+=restore;const reserve=Math.round((gain-restore)*0.4);player.coins+=reserve;if(restore>0)rewards.push('+'+Math.ceil(restore)+' PILGRIM');if(reserve>0)rewards.push('+'+reserve+' COINS');
+    } else {
+     const gain=Math.round(n*28),restore=Math.min(gain,player.maxHp-player.hp);player.hp+=restore;const reserve=Math.round((gain-restore)*0.6);player.coins+=reserve;if(restore>0)rewards.push('+'+Math.ceil(restore)+' HP');if(reserve>0)rewards.push('+'+reserve+' COINS');
+    }
+   }
    if(i===3){const gain=n*24,add=Math.min(player.maxArmor-player.armor,gain);player.armor+=add;const coins=Math.round((gain-add)*0.5);player.coins+=coins;if(add>0)rewards.push('+'+Math.ceil(add)+' ARMOR');if(coins>0)rewards.push('+'+coins+' COINS');}
   }
   panel.classList.toggle('jackpot', jackpot);
@@ -6421,6 +6487,13 @@ updateHud=function(){
   abBtn.classList.toggle('ready',player.abilCd<=0);
   if(abLbl)abLbl.textContent=role.power.toUpperCase()+(player.abilCd>0?' · '+Math.ceil(player.abilCd)+'s':'');
   if(abFill)abFill.style.width=pct.toFixed(1)+'%';
+ }
+ const slBtn=byId('slotKey'), slLbl=byId('slotLabel');
+ if(slBtn){
+  const canRoll=!rewardSpin&&coinsNow>=SLOT_COST;
+  slBtn.disabled=!canRoll;
+  slBtn.classList.toggle('ready',canRoll);
+  if(slLbl)slLbl.textContent=rewardSpin?'ROLLING...':'SLOT · '+SLOT_COST+'c';
  }
  // Escort Pilgrim dual-bar vitals
  const vitals=byId('humanVitals');vitals.hidden=selectedMode!=='escort';
