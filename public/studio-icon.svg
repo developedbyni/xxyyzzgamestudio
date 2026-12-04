@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="6" fill="#141315"/><rect x="2" y="2" width="60" height="60" rx="5" fill="none" stroke="#363234" stroke-width="2"/><rect x="0" y="58" width="64" height="6" fill="#e8563c"/><text x="32" y="40" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="26" font-weight="700" letter-spacing="1" fill="#ece7dc">XY</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#111010" />
+  <rect x="0" y="54" width="64" height="10" fill="#c82c1e" />
+  <text x="32" y="39" text-anchor="middle" fill="#ece5d8" font-family="ui-monospace,Consolas,monospace" font-weight="800" font-size="24" letter-spacing="2">XY</text>
+</svg>
