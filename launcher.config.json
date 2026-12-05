@@ -1,0 +1,10 @@
+{
+  "source": "github",
+  "gamesPath": "games",
+  "github": {
+    "owner": "developedbyni",
+    "repo": "xxyyzzgamestudio",
+    "branch": "main",
+    "gamesPath": "games"
+  }
+}
