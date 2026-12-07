@@ -17,6 +17,8 @@ export function repositoryLink(
 export const libraryFolder = repositoryLink('tree', gamesPath);
 export const gameDetailLink = (game: GameEntry) => '#game/' + encodeURIComponent(game.id);
 export const isHelldrip = (game: GameEntry) => game.folderName.toLowerCase() === 'helldrip';
+export const helldripRepo = 'https://github.com/developedbyni/helldrip';
+export const helldripSite = 'https://developedbyni.github.io/helldrip/';
 export function descriptionFor(game: GameEntry) {
   return (
     game.description ||

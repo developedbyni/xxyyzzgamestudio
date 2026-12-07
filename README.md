@@ -2,7 +2,7 @@
 
 Storefront and browser launcher for my indie web games. Play live at [xxyyzzgamestudio.developedbyni.workers.dev](https://xxyyzzgamestudio.developedbyni.workers.dev).
 
-Currently hosting **Helldrip** (`games/Helldrip/`), a single-file retro pixel FPS with 4 playable classes (Demon, Vampire, Oni, Djinn) and 3 modes (Survival, Defense, Escort). Games are bundled as single-file HTML builds inside `games/` so adding or updating one needs no build step or database.
+Currently hosting **Helldrip** (`games/Helldrip/`), a retro pixel FPS with 4 playable classes (Demon, Vampire, Oni, Djinn) and 3 modes (Survival, Defense, Escort). Helldrip is developed in its own standalone repository at [developedbyni/helldrip](https://github.com/developedbyni/helldrip) and synced here as a static browser build.
 
 ## How it works
 

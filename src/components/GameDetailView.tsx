@@ -11,7 +11,13 @@ import {
 } from 'lucide-react';
 import { formatBytes } from '../lib/repoParser';
 import type { GameEntry } from '../lib/types';
-import { descriptionFor, isHelldrip, repositoryLink } from '../lib/studio';
+import {
+  descriptionFor,
+  helldripRepo,
+  helldripSite,
+  isHelldrip,
+  repositoryLink,
+} from '../lib/studio';
 import { artworkFor, GameArtwork } from './GameArtwork';
 
 function Spotlight({
@@ -235,6 +241,28 @@ export function GameDetailView({
               <p>
                 <Gamepad2 /> Modes <strong>Survival · Defense · Escort</strong>
               </p>
+            )}
+            {isHelldrip(game) && (
+              <>
+                <a
+                  className="quiet-link"
+                  href={helldripSite}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <ExternalLink size={16} /> Standalone site{' '}
+                  <ExternalLink size={13} />
+                </a>
+                <a
+                  className="quiet-link"
+                  href={helldripRepo}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <FileCode2 size={16} /> Standalone repo{' '}
+                  <ExternalLink size={13} />
+                </a>
+              </>
             )}
             <a
               className="quiet-link"
